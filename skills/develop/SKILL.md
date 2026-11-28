@@ -35,7 +35,7 @@ The builder: turns a spec plus project conventions into working code. Tracks: **
 
 ## Asks vs acts
 
-Gates, then acts: no upfront question rounds like `/architect`. Read the decision, build, ask only what the design left open (the visual direction when no reference was given; a business rule the spec didn't settle). Infer from the spec, `AGENTS.md`, and codebase; recommend local implementation choices.
+Gates, then acts: one question round per run, in Step 0 before any code, never a stop once the build has started except for a load bearing surprise. Read the decision, build, ask only what the design left open (the visual direction when no reference was given; a business rule the spec didn't settle). Infer from the spec, `AGENTS.md`, and codebase; recommend local implementation choices.
 
 ## Artifact ownership
 
@@ -147,6 +147,8 @@ On `Architect it first`, end with:
 > Once the spec exists, run `/develop <task>` again and I'll build to it.
 
 No decision owed (pure implementation) → skip the question, proceed.
+
+**One round for everything open, before any code.** Run the cheap detection that tells which other questions this build needs, detection only: the track (`flow/build.md` Step 1), a spec gap (`flow/build.md` Step 2 item 2), for a UI track the design source and component or page checks (`ui-guide.md` Steps 0 to 0.5) and the asset check (`ui/implementation.md` *Asset resolution* Steps 1 and 2), and the branch and commit offers when git integration is on (`flow/git.md`). Put every question they leave open in the same round as the spec first question, each exactly as its file defines it (up to 4 per call; another call only if more remain, or when an answer opens a follow up, e.g. no design reference → the mood). `Architect it first` ends the run, so the other answers go unused. Then build without stopping. Something load bearing that no one foresaw turns up mid build → stop at a safe point and ask; never settle it yourself.
 
 ### Build flow (Steps 1-4)
 

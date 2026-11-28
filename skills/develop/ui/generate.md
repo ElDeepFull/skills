@@ -10,7 +10,7 @@ There are no bundled brand templates. You do not copy a design system, you deriv
 
 ### B1: Find the direction (a reference if one exists, else a mood)
 
-Ask for a reference first; a real one beats anything you invent, and engineers often have one in mind without offering it. Use the agent's picker (`AskUserQuestion` on Claude Code), else plain text with the same options (the picker adds its own free text option; add one yourself in the fallback).
+Ask for a reference first (in the `SKILL.md` Step 0 round, with the other open questions); a real one beats anything you invent, and engineers often have one in mind without offering it. Use the agent's picker (`AskUserQuestion` on Claude Code), else plain text with the same options (the picker adds its own free text option; add one yourself in the fallback).
 
 ```
 "Anything to steer the design?"   (header: "Direction")

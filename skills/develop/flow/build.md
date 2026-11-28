@@ -12,7 +12,7 @@ Guide paths below (`ui-guide.md`, `logical-guide.md`, `checklist.md`) are relati
 | "api", "endpoint", "service", "functionality", "logic", "data", "job", "webhook", "integration" | **Logical** → `logical-guide.md` |
 | Both present (e.g. "auth": pages + session logic) | **Both**: run each track for its part |
 
-If genuinely ambiguous, ask once: "Is this the UI, the logic behind it, or both?"
+If genuinely ambiguous, it is asked in the `SKILL.md` Step 0 round: "Is this the UI, the logic behind it, or both?"
 
 ### Step 2: Load the decision and conventions (both tracks)
 
@@ -32,7 +32,7 @@ Read:
 1. **Sections present:** logical → data model, API surface, security model, key invariants; UI → screens and their states. Missing or placeholder → ask (panel below).
 2. **Input coverage (catches the silent decision):** enumerate every value each code path must produce or display for the ACs; for each, confirm the spec names its source (input, DB column, derivation, prior decision, the spec's **Value sourcing** table). A required value with **no named source** is a load bearing gap, the case the builder is tempted to fill as "local wiring": it decides the source of an AC constrained value, so treat it as a missing load bearing section and ask; never invent the source.
 
-A gap → ask. Options depend on whether it is **load bearing** (data model, API surface, security model, provider, feature behavior, or an unnamed source for a required value) or a **local detail** the spec already governs (pagination size, sort order, label):
+A gap → ask, in the `SKILL.md` Step 0 round. Options depend on whether it is **load bearing** (data model, API surface, security model, provider, feature behavior, or an unnamed source for a required value) or a **local detail** the spec already governs (pagination size, sort order, label):
 
 - **question**: "The spec for this is missing `<section>`. How do you want to proceed?"
 - **header**: "spec gap"
@@ -68,7 +68,7 @@ Only when you genuinely need the current usage/API of a tool the spec already de
 
 **Resume first; never rebuild what's done.** Use the Step 0 scope file only (the workspace's, in a monorepo). Status **`existing`** (shipped) or **`dropped`** (dropped from scope) → not active: don't build it automatically; say it's marked `<status>` and confirm reviving/modifying (a new task, possibly needing a spec). Else find the first unchecked `[ ]` in the spec's `## Build plan` (or the scope checkboxes, no spec); `[x]` tasks are already built, don't redo them. **An unchecked mockup task (`Mockup: …`, or legacy `Maquette : …`) is not a mockup to make**: it was made and validated during `/architect`. List the engineer's published mockups first (Claude Code: the Artifact tool's list) and find it by title; found → tick the task, add its `Reference mockup` line to the spec (link plus the published version) if missing, and resume at the next task without asking. Create a mockup only when none exists for it. Say where you pick up: "This feature is 4/10 done, resuming at *data integration*." Set the feature's status to `in-progress` (At a glance table and heading); a governing spec's `**Status**:` line advances `Proposed` → `In Progress` surgically per Artifact ownership (read it again first; not `Proposed` → flag, don't clobber). An **`Assumed`** spec is the exception: leave its status `Assumed` (do not advance it to `In Progress`), because the decision is not deliberated yet; only `/architect` ratification clears `Assumed`. No scope → just build the requested task.
 
-**Gather remaining inline answers** (the Step 2 spec gap answer, UI asset and design direction questions, an ambiguous business rule) before any build handoff; they need the engineer.
+**Every answer the build needs is in hand** (asked in the `SKILL.md` Step 0 round: the Step 2 spec gap answer, UI asset and design direction questions, an ambiguous business rule) before you write code; they need the engineer.
 
 **With the Step 2.5 map in hand, the build is a write step done inline on the main thread.** Do not spawn a subagent to write code, even for a very large or multi file build; sequence it sensibly.
 
