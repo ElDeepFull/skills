@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.2.0 (2026-11-28) · tag `v3.2.0`
+
+### Added
+
+- **`/test first <feature>`: acceptance tests before the build.** Run right after `/architect`, it writes one black box test per automatable `AC-N`, through the surface the spec names (an HTTP route, a command, a page, a named module), and proves each one is red for the right reason; a test already green is reported, since it proves nothing. The file follows the project's `filePattern`, so the normal run and CI collect it, and its first line is `acceptance: <spec path>`, which is how the other skills find it. An `AC-N` whose surface the spec never names gets no test and goes back to `/architect`, so a guessed shape never becomes a hidden decision; one that can't be automated is deferred to `/check verify`. It offers the commit on the feature branch only, never on a branch that deploys.
+- `/architect` enrolls a `Write the tests first` box before `Build it` on `Beta` and `GA` features.
+
+### Changed
+
+- **`/develop` builds to the acceptance tests.** It runs them before the first task and after each milestone, and the build has landed only when they pass. It never edits, skips or weakens one, nor special cases code to pass it; a test that looks wrong is a load bearing surprise to ask about. Red, green, refactor inside each task is opt in (`/develop <feature> tdd`). Building without them marks the `Write the tests first` box skipped.
+- `/test` after the build leaves the acceptance tests alone and tests around them.
+- `develop/flow/build.md`, `scope-template.md`, `test/SKILL.md` and `architect/internal/after-subagent.md` were pruned so every hot path stays under 90% of its budget.
+
 ## 3.1.0 (2026-11-28) · tag `v3.1.0`
 
 ### Changed
