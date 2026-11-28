@@ -21,7 +21,7 @@ function codes(root) {
   return [...new Set(diagnose(root).findings.map((f) => f.code))].sort();
 }
 
-const spec = (status = 'Decided', body = '### AC-1\n\nA person signs in.\n') =>
+const spec = (status = 'Accepted', body = '### AC-1\n\nA person signs in.\n') =>
   `# 0001 Auth\n\n**Status**: ${status}\n\n## Requirements\n\n${body}`;
 
 const scope = (link, verifyBox = false) =>
@@ -78,7 +78,7 @@ test('an unknown status reports D003', (t) => {
 test('a legacy status reports D050', (t) => {
   const root = run(t, {
     'AGENTS.md': AGENTS,
-    'docs/specs/0001-auth.md': spec('Proposed'),
+    'docs/specs/0001-auth.md': spec('Decided'),
   });
   assert.ok(codes(root).includes('D050'));
 });
@@ -86,7 +86,7 @@ test('a legacy status reports D050', (t) => {
 test('a spec with no Requirements and no criterion reports D010 and D011', (t) => {
   const root = run(t, {
     'AGENTS.md': AGENTS,
-    'docs/specs/0001-auth.md': '# 0001 Auth\n\n**Status**: Decided\n\n## Decision\n\nDo it.\n',
+    'docs/specs/0001-auth.md': '# 0001 Auth\n\n**Status**: Accepted\n\n## Decision\n\nDo it.\n',
   });
   const found = codes(root);
   assert.ok(found.includes('D010'));
@@ -96,7 +96,7 @@ test('a spec with no Requirements and no criterion reports D010 and D011', (t) =
 test('a repeated criterion reports D012', (t) => {
   const root = run(t, {
     'AGENTS.md': AGENTS,
-    'docs/specs/0001-auth.md': spec('Decided', '### AC-1\n\nOne.\n\n### AC-1\n\nAgain.\n'),
+    'docs/specs/0001-auth.md': spec('Accepted', '### AC-1\n\nOne.\n\n### AC-1\n\nAgain.\n'),
   });
   assert.ok(codes(root).includes('D012'));
 });
@@ -150,7 +150,7 @@ test('a criterion referenced from tests and the build plan is not a repeat', (t)
   const body = '- **AC-1**: A person signs in.\n\n## Testing\n\n- Happy path, verifies **AC-1**\n\n## Build plan\n\n1. Form, satisfies **AC-1**\n';
   const root = run(t, {
     'AGENTS.md': AGENTS,
-    'docs/specs/0001-auth.md': spec('Decided', body),
+    'docs/specs/0001-auth.md': spec('Accepted', body),
   });
   assert.deepEqual(codes(root), ['D001']);
 });
@@ -158,7 +158,7 @@ test('a criterion referenced from tests and the build plan is not a repeat', (t)
 test('a criterion named only outside Requirements reports D010', (t) => {
   const root = run(t, {
     'AGENTS.md': AGENTS,
-    'docs/specs/0001-auth.md': spec('Decided', 'Nothing yet.\n\n## Build plan\n\n1. Form, satisfies **AC-1**\n'),
+    'docs/specs/0001-auth.md': spec('Accepted', 'Nothing yet.\n\n## Build plan\n\n1. Form, satisfies **AC-1**\n'),
   });
   assert.ok(codes(root).includes('D010'));
 });
