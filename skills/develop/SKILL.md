@@ -35,14 +35,14 @@ The builder: turns a spec plus project conventions into working code. Tracks: **
 
 ## Asks vs acts
 
-Gates, then acts: one question round per run, in Step 0 before any code, never a stop once the build has started except for a load bearing surprise. Read the decision, build, ask only what the design left open (the visual direction when no reference was given; a business rule the spec didn't settle). Infer from the spec, `AGENTS.md`, and codebase; recommend local implementation choices.
+Gates, then acts: one question round per run, in Step 0 before any code, never a stop once the build has started except for a load bearing surprise; the closing `done` offer comes with the report. Read the decision, build, ask only what the design left open (the visual direction when no reference was given; a business rule the spec didn't settle). Infer from the spec, `AGENTS.md`, and codebase; recommend local implementation choices.
 
 ## Artifact ownership
 
 - Writes app code (plus CSS/tokens for UI).
-- Scope (`docs/scope/`): only the Step 4 touches (feature status → `in-progress`, milestone sub boxes, `Build it` box, code pointer). Marks a feature `done` only at the `Prototype` workflow tier (build plus its own self check; the engineer opted out of separate verification); an `Assumed` spec does not block this, it stays flagged as owing ratification. At `Alpha`/`Beta`/`GA` it leaves the feature `in-progress` for `/check verify` and `/test` to close, and never ticks `Verify it` or `Test it`. Never creates files in `docs/scope/` (scopes only; analysis/research is `/architect`'s, in the spec's `rationale.md`).
-- Never writes spec content or deliberates a decision (flags the need, defers to `/architect`); never restructures root `AGENTS.md` (that's `/audit`); new area conventions go via `/sync` afterwards. **One narrow exception:** on `Build now, record it as an assumed spec` (Step 0), `/develop` may *create* a spec, but only in `Status: Assumed`, and only the assumption record fields (owed decision, assumption built on, authorized by, code area, requirements seeds). It never writes rationale and never advances an `Assumed` spec past that state; `/architect` owns clearing it. This is the only spec `/develop` creates.
-- One spec touch on an existing spec: the `**Status**:` line (umbrella decision → the `index.md`'s, never a child's), plus filling the feature's spec pointer line and adding a missing `Reference mockup` line for a mockup validated in `/architect` (`flow/build.md` Step 3). Build start: `Proposed` → `In Progress`; build lands (feature → `done`): `In Progress` → `Accepted` (a spec is not `Accepted` until its feature ships). Never edit spec content, only that line, surgically: read it again right before writing; unexpected state (already `Accepted`, `Superseded`) → flag, don't clobber. **Never move a spec out of `Assumed`** (that is ratification, `/architect`'s job): an `Assumed` spec stays `Assumed` through the build even while the feature is `in-progress`, so it can never reach `Accepted` until `/architect` ratifies it. The feature itself can still be marked `done` (the engineer's call); the `Assumed` spec stays flagged as owing ratification, it does not block `done`.
+- Scope (`docs/scope/`): only the Step 4 touches (feature status → `in-progress`, milestone sub boxes, `Build it` box, code pointer). Marks a feature `done` only at the `Prototype` workflow tier (build plus its own self check). At `Alpha`/`Beta`/`GA` it leaves the feature `in-progress` for `/check verify` and `/test` to close, and never ticks `Verify it` or `Test it`. Never creates files in `docs/scope/` (scopes only; analysis/research is `/architect`'s, in the spec's `rationale.md`).
+- Never writes spec content or deliberates a decision (flags the need, defers to `/architect`); never restructures root `AGENTS.md` (that's `/audit`); new area conventions go via `/sync` afterwards. **One narrow exception:** on `Build now, record it as an assumed spec` (Step 0) it creates a spec, only in `Status: Assumed` and only the Step 0 record fields; never rationale, never past `Assumed` (`/architect` clears it).
+- One spec touch on an existing spec: the `**Status**:` line (umbrella decision → the `index.md`'s, never a child's), plus filling the feature's spec pointer line and adding a missing `Reference mockup` line for a mockup validated in `/architect` (`flow/build.md` Step 3). Build start: `Proposed` → `In Progress`; build lands (feature → `done`): `In Progress` → `Accepted` (a spec is not `Accepted` until its feature ships). Never edit spec content, only that line, surgically: read it again right before writing; unexpected state (already `Accepted`, `Superseded`) → flag, don't clobber. **Never move a spec out of `Assumed`** (ratification is `/architect`'s job); it still never blocks `done`. Fork 2.x statuses: `Draft` reads as `Proposed`, `Decided` as the state its feature reached (`Proposed`, `In Progress`, or `Accepted`), and an `Assumed` spec's `## Build decisions` as its `## Assumption built on`; write the upstream value when you next touch the line.
 - Artifact base: `docs/` by default, `.workflow/` if `docs/` is a published docs site. Read from whichever exists (paths here assume `docs/`).
 - Shared scope: read it again right before ticking, edit only the specific checkbox, status, or pointer line (never rewrite the file); feature not as expected (already `done`, reworked) → flag, don't overwrite.
 
@@ -90,7 +90,7 @@ If any source is unnamed, stop and route to the gate (`/architect`, or record an
 
 **What "local implementation detail" actually means (the narrow exception):** ONLY a choice among options the spec's named sources already permit, a loop style, a variable name, which helper to call. The moment a choice **determines a value's source, or a behavior an acceptance criterion constrains**, it is load bearing by definition, however small it looks. Deriving "the user's today from the timezone on their last read row" is not a local detail: it picks the source of a value an AC constrains, so it is owed. NOT owed for genuine pure implementation: a small bug fix, a component matching an existing `design.md`, wiring pieces whose sources the spec already names, a copy tweak, anything an existing spec/`design.md`/`AGENTS.md` fully governs.
 
-Don't hardcode to page names or to any one example (timezone is an illustration of the pattern, not a rule); apply the input coverage test to whatever was asked. False negatives are the failure mode, building a real decision without noticing: when a required value's source is unnamed, or you are unsure, treat as owed and ask (panel below).
+Timezone is an illustration, not a rule: apply the test to whatever was asked. False negatives are the failure mode: a required value's source unnamed, or you unsure → treat as owed and ask (panel below).
 
 Read only what this feature needs, never the whole `docs/` tree: its one scope file and its one governing spec (single file, or umbrella `index.md` plus the one child speccing this sub task). No other features' rows, scope files, workspaces, or unrelated specs.
 
@@ -136,7 +136,7 @@ This decision was recorded by /develop, not deliberated. Run `/architect <featur
 to deliberate and ratify it. Until then it stays flagged as an owed decision; it does not block marking the feature `done`.
 ```
 
-Point the feature's scope `spec` line at this file. The assumption is now durable: it survives `/clear`, teammates read it, and a later `/develop` builds against it instead of guessing again. The `Assumed` spec stays flagged as owing ratification; it does not block marking the feature `done` (see `flow/build.md`, Step 4).
+Point the feature's scope `spec` line at this file; a later `/develop` builds against it instead of guessing again.
 
 On `Architect it first`, end with:
 
@@ -148,18 +148,8 @@ On `Architect it first`, end with:
 
 No decision owed (pure implementation) → skip the question, proceed.
 
-**One round for everything open, before any code.** Run the cheap detection that tells which other questions this build needs, detection only: the track (`flow/build.md` Step 1), a spec gap (`flow/build.md` Step 2 item 2), for a UI track the design source and component or page checks (`ui-guide.md` Steps 0 to 0.5) and the asset check (`ui/implementation.md` *Asset resolution* Steps 1 and 2), and the branch and commit offers when git integration is on (`flow/git.md`). Put every question they leave open in the same round as the spec first question, each exactly as its file defines it (up to 4 per call; another call only if more remain, or when an answer opens a follow up, e.g. no design reference → the mood). `Architect it first` ends the run, so the other answers go unused. Then build without stopping. Something load bearing that no one foresaw turns up mid build → stop at a safe point and ask; never settle it yourself.
+**One round for everything open, before any code.** Run the cheap detection that tells which other questions this build needs, detection only: the track (`flow/build.md` Step 1), a spec gap (`flow/build.md` Step 2 item 2), for a UI track the design source and component or page checks (`ui-guide.md` Steps 0 to 0.5) and the asset check (`ui/implementation.md` *Asset resolution* Steps 1 and 2), the branch and commit offers when git integration is on (`flow/git.md`), and where the verify steps go when the feature has acceptance criteria (`flow/build.md` Step 4: `Save to verify.md` or `Just show in summary`). Put every question they leave open in the same round as the spec first question, each exactly as its file defines it (up to 4 per call; another call only if more remain, or when an answer opens a follow up, e.g. no design reference → the mood). `Architect it first` ends the run, so the other answers go unused. Then build without stopping. Something load bearing that no one foresaw turns up mid build → stop at a safe point and ask; never settle it yourself.
 
 ### Build flow (Steps 1-4)
 
-Once the gate clears (no decision owed, or the engineer chose `No, not needed` / `Build now, record it as an assumed spec`), read `flow/build.md` and follow its Steps 1-4: classify the track, load the decision and conventions, explore, optional doc check, build, then update the scope and report. Do not read `flow/build.md` when the gate ends the run (`Architect it first`, no build).
-
----
-
-## Reference files
-
-- Build flow after the gate (Steps 1-4): `flow/build.md`
-- UI build track: `ui-guide.md`
-- Logical build track: `logical-guide.md`
-- Accessibility checklist (UI track, Phase 5): `checklist.md`
-- Project design system (UI track): `./design.md`
+Once the gate clears (no decision owed, or the engineer chose `No, not needed` / `Build now, record it as an assumed spec`), read `flow/build.md` and follow its Steps 1-4. Do not read `flow/build.md` when the gate ends the run (`Architect it first`, no build).
