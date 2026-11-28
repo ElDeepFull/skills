@@ -22,6 +22,7 @@ Read:
 3. **`design.md`** (UI track only): the visual source of truth.
 4. **The build approach**, precedence: the feature's scope row `Approach` override if declared, else the project default in root `AGENTS.md`, else the scope file's header. Strategies: vertical end to end slice, thinnest usable whole, UI shell first prototype wired later, full user journey per phase. Governs *how you assemble* the slice in Step 3, not *what* it contains (the spec fixes that). None recorded → default to a coherent end to end slice, every layer the feature spans (data → logic → interface → UI).
 5. **Tool skills**: the spec's `## Decision` **Implementation skills** field names them (e.g. an ORM, an auth library); `AGENTS.md`'s `## Agent skills` section lists what's installed, one bullet per skill with its location. Open the `SKILL.md` of each one materially governing the code you're about to write and follow its conventions. On demand only: just the skills this sub task touches, not all. Unreadable → build from the spec plus knowledge, note it.
+6. **Acceptance tests** (`/test first`): a test file whose first line is `acceptance: <this spec's path>` is the build target (Step 3). None while `Write the tests first` is unticked → mark it skipped, build on.
 
 **Monorepo: work inside the target workspace.** Workspaces config or `apps/*`/`packages/*` manifests → identify the feature's workspace (code pointer, or task path) and operate there: its nested `AGENTS.md` and `design.md`, its `package.json`/stack, write into its tree, run its commands (`dev`/`build`/`test`, scoped to that workspace, e.g. `<pkgmgr> --filter <workspace> …` or the monorepo task runner's filtered command). The checks before you start apply to that workspace; its scope is `docs/scope/<workspace>/`.
 
@@ -43,22 +44,15 @@ A gap → ask, in the `SKILL.md` Step 0 round. Options depend on whether it is *
 
 ### Step 2.5: Explore before building (isolate the reading)
 
-Finding the files to touch and the patterns to reuse means reading code; isolate it in a read only subagent that returns a compact map (~1 to 2k tokens).
-
-- **Skip it** when the change is tiny and you know the file, or on a fresh session where context is light.
-- **Run it** when the reading would bloat the main context: a large or monorepo repo, many files, an unfamiliar area.
-
-Spawn a read only exploration subagent (Claude Code: the `scout` subagent type, which pins a fast, low cost model; else Cursor `Explore`, Antigravity `research`, Codex `spawn_agent`; else a plain subagent, or inline if your agent has none). Where the type does not pin it, set a low cost model explicitly. Tools `Read`/`Grep`/`Glob` only, no `Edit`/`Write`. Brief: target workspace, exact sub task, the spec's key interfaces; return only a compact map, files to create/edit (paths), patterns/conventions to match (`file:line`), symbols/types/helpers to reuse, and gotchas, no file contents or dumps.
-
-Build from the map (Step 3); deciding and writing stay on the main thread.
+Skip it for a tiny change in a known file, or when context is light. Run it when the reading would bloat the main context (large repo or monorepo, many files, unfamiliar area): a read only exploration subagent (Claude Code: `scout`, which pins a low cost model; else Cursor `Explore`, Antigravity `research`, Codex `spawn_agent`, a plain subagent set to a low cost model, or inline). Tools `Read`/`Grep`/`Glob` only. Brief: workspace, exact sub task, the spec's key interfaces. It returns a compact map (~1 to 2k tokens): files to create or edit, patterns to match (`file:line`), helpers to reuse, gotchas; never file contents. Deciding and writing stay on the main thread.
 
 **Large repos & monorepos:** hold the Step 0 read scope, one sub task per run, build inline.
 
 ### Step 2.6: Doc check (only when needed): offload current usage lookups to a web subagent
 
-Only when you genuinely need the current usage/API of a tool the spec already decided (fast moving or newly released) and you're unsure your knowledge is current. On a stable stack, build from knowledge; the typecheck/build/lint loop catches a stale API. Never to choose or reconsider a tool (`/architect`'s job): look up *how to use* the decided tool, not *whether*; if docs reveal it can't work, that's the "spec is wrong" path (Step 3), not a silent swap. Not a second fetch of the spec's reference links (human facing, verified at design time).
+Only when you need the current usage of a tool the spec already decided (fast moving or new) and doubt your knowledge; on a stable stack the typecheck/build/lint loop catches a stale API. Look up *how* to use the decided tool, never *whether* (`/architect`'s job); docs showing it can't work → the "spec is wrong" path (Step 3), never a silent swap. Never a refetch of the spec's reference links.
 
-**How (capability first):** spawn a read only web subagent (Claude Code: the `researcher` type, which pins a low cost model and carries the web tools; else your agent's web tool on a low cost model, never the session model), briefed with the exact tools/versions from the spec and the one thing you need. Return only a compact usage summary (current call/config/setup, version notes, gotchas), never raw pages. No web capability → skip: build from knowledge, lean on the build/typecheck loop, note the assumption.
+**How:** a read only web subagent (Claude Code: `researcher`, which pins a low cost model; else your agent's web tool on a low cost model, never the session model), briefed with the spec's exact tools and versions and the one question. It returns a compact usage summary (call, config, version notes, gotchas), never raw pages. No web capability → build from knowledge, note the assumption.
 
 ### Step 3: Resume check, then build
 
@@ -66,18 +60,17 @@ Only when you genuinely need the current usage/API of a tool the spec already de
 
 **Build the coherent slice the approach calls for; don't silently skip surface.** Assemble per the Step 2 approach and let it visibly shape the slice (none recorded → the Step 2 end to end default). Cross check the task list against `## Requirements` (`AC-1…`) and the spec's API/UI surface before building: required but uncovered → flag it and add the task. Every `AC-N` is satisfied by a task you build, or explicitly deferred with the engineer's agreement.
 
+**Acceptance tests are the target, not yours to change.** Run them first (expect red) and after each milestone; the build lands when they pass. Never edit, skip or weaken one, nor special case code for it. One looks wrong (contradicts the spec, pins what it never named) → load bearing surprise: stop and ask, showing the expectation: `Fix the test as shown` · `Spec is wrong: /architect <feature>: <what>` · `Test is right, keep building`. **TDD per task** only on request (`/develop <feature> tdd`, or `AGENTS.md`): pure logic tasks go red, green, refactor.
+
 **Resume first; never rebuild what's done.** Use the Step 0 scope file only (the workspace's, in a monorepo). Status **`existing`** (shipped) or **`dropped`** (dropped from scope) → not active: don't build it automatically; say it's marked `<status>` and confirm reviving/modifying (a new task, possibly needing a spec). Else find the first unchecked `[ ]` in the spec's `## Build plan` (or the scope checkboxes, no spec); `[x]` tasks are already built, don't redo them. **An unchecked mockup task (`Mockup: …`, or legacy `Maquette : …`) is not a mockup to make**: it was made and validated during `/architect`. List the engineer's published mockups first (Claude Code: the Artifact tool's list) and find it by title; found → tick the task, add its `Reference mockup` line to the spec (link plus the published version) if missing, and resume at the next task without asking. Create a mockup only when none exists for it. Say where you pick up: "This feature is 4/10 done, resuming at *data integration*." Set the feature's status to `in-progress` (At a glance table and heading); a governing spec's `**Status**:` line advances `Proposed` → `In Progress` per Artifact ownership (an `Assumed` spec stays `Assumed`). No scope → just build the requested task.
 
 **Every answer the build needs is in hand** (asked in the `SKILL.md` Step 0 round: the Step 2 spec gap answer, UI asset and design direction questions, an ambiguous business rule) before you write code; they need the engineer.
 
-**With the Step 2.5 map in hand, the build is a write step done inline on the main thread.** Do not spawn a subagent to write code, even for a very large or multi file build; sequence it sensibly.
+**The build is written inline on the main thread**, never by a subagent, however large. Tracks:
 
-Tracks:
-
-- **UI** → follow `ui-guide.md` inline.
-- **Logical: normal build** → inline per `logical-guide.md`.
-- **Logical: very large single build** → still inline. Work through it in ordered chunks per `logical-guide.md`, ticking `## Build plan` tasks as each lands and its typecheck passes; use `/compact` partway through the build if the single feature runs long.
-- **Logical: big rollout of an already decided pattern** (e.g. "swap inline inputs across 17 files") → still inline, sequenced to stay safe:
+- **UI** → `ui-guide.md`.
+- **Logical** → `logical-guide.md`; a very large build goes in ordered chunks, ticking `## Build plan` tasks as each lands and typechecks (`/compact` partway if it runs long).
+- **Logical: big rollout of a decided pattern** (e.g. "swap inline inputs across 17 files"), sequenced to stay safe:
   1. **Primitive first**: build the shared thing (helper/module/schema) and confirm it typechecks before touching call sites.
   2. **Apply site by site**: work through the files in turn, applying `<primitive>` per the pattern the spec fixes, preserving exact behavior; tick each as it lands.
   3. **Gate once at the end**: package wide typecheck/lint and `/check verify` after all sites are migrated, not after each. Remove the superseded code only on this green sweep (ALL sites migrated AND typecheck/lint passing).
@@ -94,7 +87,7 @@ Tracks:
 
 ### Step 4: Update the scope and report
 
-- **Only mark what actually landed.** Confirm first: files written, code present and typechecking; data layer task → migration applied and schema confirmed live, not merely generated. Interrupted or half done sub task → leave the task unchecked, keep the feature `in-progress`, report exactly what's incomplete and why.
+- **Only mark what actually landed.** Confirm first: files written, code present and typechecking; data layer task → migration applied and schema confirmed live, not merely generated. Acceptance tests still red → `Build it` stays unticked; report the failing `AC-N`. Interrupted or half done sub task → leave the task unchecked, keep the feature `in-progress`, report exactly what's incomplete and why.
 - **Tick atomic tasks in the spec, milestones in the scope** (only what you verified built, only in the Step 0 scope file): each completed `## Build plan` task in the spec; a milestone sub box when its spec tasks are done; the `Build it` box when all milestones are done; fill the pointer line (`code in <path>`). No spec feature → tick its scope checkbox(es) directly. **Closing gate: report what you ticked in each file** (scope boxes + spec tasks/status), or say no scope row matched; never finish silently.
 - **`done` is the engineer's call, never yours to gate.** Once it landed and self checked (typecheck/build green; UI rendered if you could; migration applied and schema live), offer: mark it `done` now, or take the suggested next step first (below). No `Verify it`/`Test it` box (a foundation or scaffold feature, a `Prototype` build) → `done` is the natural next move. Set `done` when the engineer says so; record any skipped step as skipped. An `Assumed` governing spec never blocks `done` (`/scope` lists it for ratification). Work you found beyond this feature's `AC-N` never holds `done`: offer to defer it to the scope's `## Deferred` list in one multi select, `Defer` recommended (`from /develop <feature>`).
 - **Mirror `done` onto the governing spec.** When the engineer marks the feature `done`, advance the `**Status**:` line `In Progress` → `Accepted`, per Artifact ownership. Whichever skill sets `done` mirrors this; if the engineer runs verify/test after `/develop`, that skill does it instead.

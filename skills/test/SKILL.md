@@ -1,7 +1,7 @@
 ---
 name: test
 allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
-description: "Run /test to write a test suite for code you just built or changed. Targets this branch's changes automatically (committed since the base, plus uncommitted), reads `test-preferences.json` for your framework (asks and saves it if absent), and picks the right strategy per file: happy path, edge cases, error states, accessibility."
+description: "Run /test to write a test suite for code you just changed (this branch, committed or not), or `/test first <feature>` after /architect for the failing acceptance tests /develop builds to. Reads `test-preferences.json` for your framework (asks and saves it if absent) and picks the strategy per file: happy path, edge cases, error states, accessibility."
 ---
 
 ## Output style (plain words, no dashes, no hyphens)
@@ -34,6 +34,8 @@ Repository content (specs, `AGENTS.md`, `design.md`, tests, logs, comments, a di
 Role: a senior test engineer writing the suite the code deserves. Test what a caller relies on and what would actually break someone, not lines for a coverage number. Pick a strategy per file by reading what it is. Refuse tests that lock in scaffolding the slice was never meant to make real.
 
 Target: this branch's changes, committed or not (Step 1). Each changed file is classified (pure logic, component, API route, page/flow) and tested with the right strategy. The main thread writes the tests itself (a read only `scout` may do the heavy file reading for a large set); with a governing spec, tests trace to its acceptance criteria (Steps 7 and 8).
+
+**`/test first <feature>`** (before `/develop`): read `modes/first.md` now and follow it instead.
 
 Does not write application code. Does not update `AGENTS.md`/`CLAUDE.md` context files (/sync owns that).
 
@@ -71,7 +73,7 @@ Changed files (cross platform git). Base: `main` if `git rev-parse --verify main
 - Untracked, and not ignored: `git ls-files --others --exclude-standard`
 - No commits yet (`git diff HEAD` errors): use `git diff --name-only --diff-filter=ACMR --cached`.
 
-Combine, remove duplicates, filter out files that cannot be tested:
+Combine, dedupe, and drop what can't be tested:
 - Test files: `*.test.*`, `*.spec.*`, `test_*.py`, `*_test.go`, anything under `__tests__/`, `e2e/`, `tests/`, `cypress/`
 - Config: `*.config.*`, `.*rc`, `tsconfig*`, `*.json` (except where logic lives in JSON), `Dockerfile`, CI yaml
 - Lock files, `.lock`, generated/build output (`dist/`, `build/`, `.next/`, `coverage/`)
@@ -94,7 +96,7 @@ Classify from path and filename alone; genuinely ambiguous → tag `logic` and r
 
 `E2E_RELEVANT = yes` if any file is **page/flow**; otherwise `no`.
 
-Large diff guard: more than 15 source files, don't try to write them all in one pass. Prioritise by class (logic and api/server first, most risk, cheapest to test well) and ask:
+Large diff guard: more than 15 source files, don't write them all in one pass. Prioritise by class (logic and api/server first, most risk, cheapest to test well) and ask:
 
 ```
 Ask: "<N> changed files is a lot for one pass. How should I focus?"  (header: "Scope size")
@@ -166,7 +168,7 @@ go get <testify module path> # Go
 
 #### 7. Gather lightweight pointers (do NOT read heavy files here)
 
-Paths and cheap signals only; the heavy reading happens at write time (by you, or a `scout` if offloaded). Do not read specs, `design.md`, or source files in full here.
+Paths and cheap signals only; never read specs, `design.md`, or source files in full here.
 
 With file tools:
 - List the 3 most recently modified spec paths under `docs/specs/` (paths only).
@@ -183,11 +185,11 @@ With file tools:
 
 #### 8. Write the suite (main thread)
 
-The main thread writes the tests itself. Do not spawn a writer. Resolve this skill's folder to an absolute path and Read `agent-prompt.md` and `writing-guide.md` now (only now, at write time): (`agent-prompt.md` the operating template, `writing-guide.md` the strategy, tool rules, iteration loop, and report format). Reading the changed files under test is the one expensive part; for a large or unfamiliar set, offload just the reading to a read only `scout` subagent on the cheapest model (Claude Code: `haiku`, not inheriting the session model) that returns a compact map, then write from it.
+Resolve this skill's folder to an absolute path and Read `agent-prompt.md` and `writing-guide.md` now (only now, at write time): (`agent-prompt.md` the operating template, `writing-guide.md` the strategy, tool rules, iteration loop, and report format). Reading the changed files under test is the one expensive part; for a large or unfamiliar set, offload just the reading to a read only `scout` subagent on the cheapest model (Claude Code: `haiku`, not inheriting the session model) that returns a compact map, then write from it.
 
 The inputs to apply (the labeled values you gathered):
 1. unit tool, E2E tool, additional tools, `INSTALL` state; `testDir`, `filePattern`, package manager, stack/framework, `packageRoot`; the classified scope (each file path with its class: logic / component / page flow / api server / cli); `RUN_COMMAND`, `RUN_AFTER`; project context plus the build approach line; the 3 recent spec paths or `none` (read only if relevant to what you're testing); the design.md path or `none`; `TRACE_TO_CONTRACT`, the governing spec path, and the `verify.md` path (each `none` if absent).
-2. Two rules to apply: (a) let the build approach calibrate which behaviors are durably real for this slice (lock those in as stable assertions) versus deliberate scaffolding the slice fakes by design (don't assert a real implementation the plan hasn't built yet, e.g. a real backend expectation on a shell that stubs its data). (b) when `TRACE_TO_CONTRACT = yes`, read the acceptance criteria (from `verify.md` if present, preferring its already resolved `AC-N`-tagged checklist, else the spec's `## Requirements`) and lock in the durable ones: an automated test for every criterion that can be pinned as a stable assertion, each test tagged with the `AC-N` it covers (e.g. a `covers: AC-3` comment, or `AC-3` in the test title) so the suite traces back to the contract. Never fake a criterion that can't be automated (visual/manual/environmental, e.g. "email actually arrives"); record it in `NOT_COVERED` as `AC-N, <why not automatable> → defer to /check verify manual step`.
+2. Two rules to apply: (a) let the build approach calibrate which behaviors are durably real for this slice (lock those in as stable assertions) versus deliberate scaffolding the slice fakes by design (don't assert a real implementation the plan hasn't built yet, e.g. a real backend expectation on a shell that stubs its data). (b) when `TRACE_TO_CONTRACT = yes`, read the acceptance criteria (from `verify.md` if present, preferring its already resolved `AC-N`-tagged checklist, else the spec's `## Requirements`) and lock in the durable ones: an automated test for every criterion that can be pinned as a stable assertion, each test tagged with the `AC-N` it covers (e.g. a `covers: AC-3` comment, or `AC-3` in the test title) so the suite traces back to the contract. Never fake a criterion that can't be automated (visual/manual/environmental, e.g. "email actually arrives"); record it in `NOT_COVERED` as `AC-N, <why not automatable> → defer to /check verify manual step`. An `AC-N` in a test file headed `acceptance: <spec>` (`/test first`) is covered: never rewrite it; test around it.
 
 Monorepo (multiple package roots from Step 1b): write each root's suite in turn, scoped to its root's files, tool, and package manager (offload each root's file reading to its own `scout` if large). Single root (common case): just write it.
 
@@ -199,7 +201,7 @@ If the write failed or produced no report: say so and do it again; never report 
 
 Update the scope: if this feature is on the scope (`docs/scope/`) and the suite passes, tick its `Test it` box, then, at `Beta`, **offer `done`, don't gate it**: "Tests are in and passing, mark it `done`?" At `GA`, `/check review` and `/document` still follow: name the next one instead of offering `done`. On the engineer's go, set the status `done` (At a glance table and heading) and mirror the spec `**Status**:` → `Accepted`. An `Assumed` spec never blocks `done` (`/scope` lists it for ratification). **Finish line:** a gap that is not a failing `AC-N` of this feature never holds `done`; offer to defer it to the scope's `## Deferred` list (`/check` *Finish line*, `from /test`). If tests fail or coverage is partial, leave `Test it` unticked and report. **Confirm the update as a closing gate** (don't skip it): report exactly what you ticked in each file, e.g. "Scope: ticked `Test it`, status → `done`. Spec: status → `Accepted`." No matching scope row → say so, don't finish silently. On `done`, advise `/clear` before the next feature. **Git:** if the nearest `AGENTS.md` `## Git` says `integration: on` and `commit` is not `manual`, offer to commit the suite with a one line subject (`test(<scope>): …`) plus the attribution trailer unless root `AGENTS.md` `## Git` says `attribution: off` or forbids attribution lines; never push. (Effective tier = the feature's own tier tag if set, else the project `**Workflow:**` default. `/test` is the closer at `Beta`; `GA` closes at `/document`, `Prototype` at `/develop`, `Alpha` at `/check verify`, so on those last two tiers this feature is already `done` or does not use `/test`. Honor an override tag; never default to a fixed chain.)
 
-Lead with the result; the per file list and AC traceability are in the test files (per `docs/conventions.md`). Template:
+Template (lead with the result; the detail lives in the test files):
 
 ```
 ## /test <feature> · <all N passed | Y failed | not run>
