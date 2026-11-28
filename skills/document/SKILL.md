@@ -97,7 +97,7 @@ git tag --sort=-creatordate
 **Per type edge handling the main thread resolves before writing:**
 - **`release-note` range**: if tags exist, the range is `<previous-tag>..<latest-tag>` (or a range the engineer named). **If `NO_TAGS`**, don't guess, ask: "No version tags found. Give me a version name and range (e.g. `v1.0.0`, covering `<commit>..HEAD`), or I'll cover all commits since the first one." Pass the resolved range/version to the subagent.
 - **Attribution**: root `AGENTS.md` `## Git` saying `attribution: off`, or any written rule there against attribution lines → the PR body (and any commit) carries no attribution or session line.
-- **pr + gh**: only offer to create/update the PR via `gh` when **`GH_INSTALLED` and `HAS_REMOTE`**. If `PR_EXISTS`, the action is `gh pr edit` (update the body), **not** `gh pr create`. If gh isn't usable or no remote, the PR text is chat only, don't attempt `gh`. **Always confirm before running `gh` and before any push** (opening/updating a PR is an outward action): show the body, then ask. This holds regardless of the `AGENTS.md` `## Git` setting; the setting decides whether the workflow drives PRs at all (`integration: off` → produce the text, never push or open a PR unless the engineer asks here).
+- **pr + gh**: only offer to create/update the PR via `gh` when **`GH_INSTALLED` and `HAS_REMOTE`**. If `PR_EXISTS`, the action is `gh pr edit` (update the body), **not** `gh pr create`. `gh pr create` needs the branch on the remote: branch not pushed, or ahead of its remote → the confirmed action starts with `git push -u origin <branch>` (never the base branch, never `--force`). If gh isn't usable or no remote, the PR text is chat only, don't attempt `gh`. **Always confirm before running `gh` and before any push** (opening/updating a PR is an outward action): show the body, then ask. This holds regardless of the `AGENTS.md` `## Git` setting; the setting decides whether the workflow drives PRs at all (`integration: off` → produce the text, never push or open a PR unless the engineer asks here).
 - **postmortem**: git won't contain the incident narrative. Ask the engineer for the essentials if not already provided: what broke, when (with timezone), user impact, how it was detected, and the root cause/fix (point them to any `/debug` output if it exists). Pass their account as the incident facts. The subagent must not invent timeline entries or causes beyond what they give.
 
 ### 3. Write the document (main thread)
@@ -125,7 +125,9 @@ Lead with the type and where it landed; for `pr` the body IS the deliverable, so
 Scope: ticked `Document it`   (or "no scope row matched"; omit if not on the scope)
 ```
 
-This skill does not commit, push, or merge; it produces the prose (and ticks the `Document it` box per the closing gate above, the only scope edit it makes).
+**Update the scope (closing gate).** If the change's feature has a row in `docs/scope/`, tick its `Document it` box and report it; no row → say so. At `GA` this is the last step: unless the feature is already `done`, offer it, don't gate it ("Documented, mark it `done`?"); on the engineer's go set `done` (At a glance table and heading), mark still unticked boxes `(skipped)`, and mirror the spec `**Status**:` → `Accepted`. This is the only scope edit `/document` makes.
+
+This skill does not commit or merge. Its only push is the confirmed one before a PR (pr + gh, above).
 
 ---
 

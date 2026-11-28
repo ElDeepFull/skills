@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `/test` targets the branch's changes (committed since the base, plus uncommitted), so it still finds the code after `/develop` committed it milestone by milestone. On the base branch it still takes the uncommitted changes.
+- `/document` pushes the branch before `gh pr create` when it is not on the remote or is ahead of it, inside the same confirmed action (never the base branch, never `--force`). Before, `/develop` left the push to `/document` and `/document` said it never pushed.
+- At `GA`, `/test` no longer offers `done` while `/check review` and `/document` remain: `/document` offers it after ticking `Document it`, which it now does with a stated rule instead of a pointer to a rule that did not exist.
+- The `/test` report template left a code fence open, so the rules after it read as template text. `npm run check` now fails on any unclosed fence.
+
 ## 3.0.0 (2026-11-28) · tag `v3.0.0`
 
 Back to the original doctrine of `jsmastery-pro/skills`: the engineer decides, the agent asks before it builds anything that was not decided. The fork's improvements stay.
