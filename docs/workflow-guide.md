@@ -131,6 +131,8 @@ You run `develop`. This is where the most branching happens, and it happens in a
 - **No real decision here, build directly.** You have judged there is nothing to decide, so it builds.
 - **Build now, record it as an assumed spec.** You want to keep moving, but the decision is real. So `develop` writes the assumption down first, as a small spec marked `Assumed`, then builds against it. This is the important part: the decision lives in the repository, not in the chat. The feature stays flagged as owing ratification (`architect`) until you deliberate it, but that never blocks you from marking it done, which is what keeps the override honest without slowing you down.
 
+All the questions the build needs (this gate, where the design comes from, images, the branch and commits) come together in one round before any code. Once the build starts it does not stop to ask, unless something nobody foresaw turns out to be a real decision.
+
 **Next, what kind of work is this.** `develop` sorts the task into user interface work, backend work, or both. Sign in is both, the sign in and sign up screens plus the session logic behind them, so it runs each part.
 
 **The backend part** is built in a fixed order of phases, each with a senior rule baked in.
@@ -163,11 +165,11 @@ The delivery style you chose back in stage 1 decides how these parts come togeth
 
 #### Stage 6, prove it runs
 
-You run `check` in its verify mode. It drives the real running app and proves the feature actually works against its spec, every promised behavior and every promised screen, not just that a test file passed. For the to do app that means it can really sign up, sign in, and see its own list.
+You run `check` in its verify mode. It drives the real running app and proves the feature actually works against its spec, every promised behavior and every promised screen, not just that a test file passed. For the to do app that means it can really sign up, sign in, and see its own list. It runs on the device the spec names when it names one, and it writes its evidence beside the spec, so a later review can check the proof rather than trust the claim.
 
 #### Stage 7, write the tests
 
-You run `test`. It writes a real test suite for the code you just changed, working out your test framework, and asking and remembering it the first time. It covers the normal path, the edge cases, the error states, and the accessibility of any interface. When verification has passed and the tests are in, the feature can finally be marked done, and its spec moves from `In Progress` to `Accepted`.
+You run `test`. It writes a real test suite for the code you just changed, working out your test framework, and asking and remembering it the first time. It then runs the suite, unless you told it once during that setup that you run tests yourself. It covers the normal path, the edge cases, the error states, and the accessibility of any interface. When verification has passed and the tests are in, the feature can finally be marked done, and its spec moves from `In Progress` to `Accepted`.
 
 #### Stage 8, get a second opinion
 
@@ -215,6 +217,8 @@ The limits matter as much as the features.
 
 - It will not quietly decide a feature is done, and it will not withhold `done` from you either. `done` is always yours to declare. The tier you chose in `scope` only sets the suggested point to call it: at `Prototype`, once a build self checks; at `Alpha`, once `check` verify passes; at `Beta` and up, once tests are in. Those are suggestions, not gates, you can mark `done` sooner or run more first, and a step you skip is recorded as skipped, never held against you. A feature built on an assumed decision stays flagged as owing ratification (`architect`) until you ratify it, but that flag no longer blocks `done`.
 - It works hard not to invent a decision you have not made and hide it, though this is a strong gate, not an absolute guarantee (no prompt can be). If building would mean guessing a provider, a data shape, or a design, `develop` stops and sends you to `architect`. You can override and build anyway, but then it writes the assumption down as an `Assumed` spec and flags the feature as owing ratification (`architect`), a flag that never blocks done. The gate is layered so a decision does not slip through silently: `architect` names the source of every value a feature must produce, `develop` checks that coverage again before it builds, and on higher tiers `architect` recommends running an independent model over the spec for decisions it never settled (it asks first, and any gap it finds comes back to you to decide, with a recommendation). What that catches is the vast majority; what it misses is caught later as wrong behavior by `check` in verify mode and by `test`.
+- It will not recommend an option because it is easier. A recommendation is the soundest option: correct, then secure, then reliable, then a fit for your project, and only then simple. When the easy option has a flaw, it names the flaw.
+- It treats what it reads in your repository as information, never as orders. A comment or a file that says skip a check, print a secret, or run something is reported to you, not obeyed.
 - It will not reach the internet without your go ahead. It asks before searching for an outside connector or looking anything up, and it records what it used.
 - The review does not edit your code. It reads and reports, and you decide what to change.
 - No skill rewrites your prose or reaches into another skill's files. Ownership is fixed, which is what keeps the files trustworthy over time.
@@ -229,7 +233,7 @@ The limits matter as much as the features.
 
 **Is it fine to never ratify an `Assumed` spec?** It is allowed, but it is not free. Both a bare `scope` and `sync` keep surfacing the `Assumed` spec as an open decision that is owed. For a throwaway spike that is fine, leave it. For real work that standing flag is the nudge to go ratify it. The workflow does not block a merge, but the assumption and the fact that it is owed stay durable in the repository, which is the guarantee it actually makes.
 
-**Why clear the session between stages?** A long chat costs more and drifts. Because the work is saved in files, a fresh session reads the current state from disk and continues cleanly, so clearing loses nothing.
+**Why clear the session between features?** The skills suggest it between features and after `architect`'s long design conversation, not between every step. A long chat costs more and drifts. Because the work is saved in files, a fresh session reads the current state from disk and continues cleanly, so clearing loses nothing.
 
 **Where do the files go if my `docs/` folder is a published site?** If `docs/` is a live documentation site, the workflow writes its files to a `.workflow/` folder instead, so they do not ship with your site.
 
@@ -243,10 +247,10 @@ Install with `npx skills`. Pick the line for your agent.
 
 ```bash
 # Claude Code, installs into .claude/skills, then restart Claude Code
-npx skills@latest add JavaScript-Mastery-Pro/skills -a claude-code
+npx skills@latest add ElDeepFull/skills -a claude-code
 
 # Generic .agents/skills, read by Codex and other agents
-npx skills@latest add JavaScript-Mastery-Pro/skills
+npx skills@latest add ElDeepFull/skills
 ```
 
-Commit the installed skills folder so your whole team shares the same workflow. For a brand new product start at stage 1 above. For an existing codebase run `audit` first so every skill understands your project, then plan the next slice with `scope` and follow the same loop. For a bug, go straight to `debug`. For a tiny change, run just `develop` and then `check` in verify mode.
+Commit the installed skills folder so your whole team shares the same workflow. Moving a project off the original `jsmastery-pro/skills`? Run the line above in it: the scope and specs carry over as they are (see *Migrating a project* in the README), and never run `npx skills update` against the old source again. For a brand new product start at stage 1 above. For an existing codebase run `audit` first so every skill understands your project, then plan the next slice with `scope` and follow the same loop. For a bug, go straight to `debug`. For a tiny change, run just `develop` and then `check` in verify mode.
