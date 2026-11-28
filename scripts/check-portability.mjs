@@ -191,6 +191,13 @@ function check(path) {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   sizes.push({ rel, words, bytes: Buffer.byteLength(text, 'utf8') });
 
+  // Rule — every code fence closes. An unclosed fence turns the rest of the
+  // file into code, so the agent reads the rules after it as a template.
+  const fences = text.split('\n').filter((l) => /^\s*```/.test(l)).length;
+  if (fences % 2 !== 0) {
+    violations.push(`${rel}: ${fences} code fence lines, one is never closed`);
+  }
+
   // Rule 1 — allowed-tools on every SKILL.md
   if (isSkillMd && !/^allowed-tools:/m.test(frontmatter(text))) {
     violations.push(`${rel}: missing \`allowed-tools\` in frontmatter`);

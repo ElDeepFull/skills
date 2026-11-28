@@ -1,7 +1,7 @@
 ---
 name: test
 allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
-description: "Run /test to write a test suite for code you just built or changed, after implementing a feature, route, or fix. Targets uncommitted changes automatically, reads test preferences.json for your framework (asks and saves it if absent), and picks the right strategy per file: happy path, edge cases, error states, accessibility."
+description: "Run /test to write a test suite for code you just built or changed, after implementing a feature, route, or fix. Targets this branch's changes automatically (committed since the base, plus uncommitted), reads `test-preferences.json` for your framework (asks and saves it if absent), and picks the right strategy per file: happy path, edge cases, error states, accessibility."
 ---
 
 ## Output style (plain words, no dashes, no hyphens)
@@ -39,9 +39,9 @@ Does not write application code. Does not update `AGENTS.md`/`CLAUDE.md` context
 
 ## Asks vs acts
 
-- Acts without asking when `test-preferences.json` exists, the tool is installed, and uncommitted source files exist: straight to writing.
-- Otherwise asks only when: no `test-preferences.json` (framework; E2E addon only if pages/flows changed); a chosen tool is not installed (confirm first); no uncommitted changes (Step 3); >15 files (Step 1b).
-- No scope question. The git working tree defines the scope.
+- Acts without asking when `test-preferences.json` exists, the tool is installed, and changed source files exist: straight to writing.
+- Otherwise asks only when: no `test-preferences.json` (framework; E2E addon only if pages/flows changed); a chosen tool is not installed (confirm first); no changes (Step 3); >15 files (Step 1b).
+- No scope question. The branch diff defines the scope.
 
 ## Artifact ownership
 
@@ -65,8 +65,9 @@ In the Ask blocks below, each option is `"label": "description"`; render them th
 
 #### 1. Determine scope from git (do this first, if empty, no point asking anything)
 
-Changed but uncommitted files (cross platform git):
-- Tracked (staged + unstaged), excluding deletions: `git diff --name-only --diff-filter=ACMR HEAD`
+Changed files (cross platform git). Base: `main` if `git rev-parse --verify main` succeeds, else `master`. `/develop` may already have committed the build, so never look at uncommitted files only:
+- On a feature branch (current branch is not the base): everything since it left the base, committed or not, excluding deletions: `git merge-base <base> HEAD`, then `git diff --name-only --diff-filter=ACMR <merge-base>`
+- On the base branch: tracked changes (staged + unstaged), excluding deletions: `git diff --name-only --diff-filter=ACMR HEAD`
 - Untracked, and not ignored: `git ls-files --others --exclude-standard`
 - No commits yet (`git diff HEAD` errors): use `git diff --name-only --diff-filter=ACMR --cached`.
 
@@ -116,12 +117,12 @@ Read `test-preferences.json` at the project root (file tool; "not found" = no pr
 
 ---
 
-#### 3. No uncommitted changes
+#### 3. No changes
 
 Empty scope: skip the framework questions, tell the engineer, offer fallbacks:
 
 ```
-Ask: "No uncommitted source changes found. What should I test?"  (header: "No changes")
+Ask: "No changed source files found on this branch. What should I test?"  (header: "No changes")
 - "The last commit": "Diff HEAD~1..HEAD and test what that commit changed"
 - "Specific files": "I'll test the files or directory you name"
 - "Nothing right now": "Stop. I'll run /test after I make changes"
@@ -196,7 +197,7 @@ Monorepo (multiple package roots from Step 1b): write each root's suite in turn,
 
 If the write failed or produced no report: say so and do it again; never report a passing or failing suite you didn't actually produce. Otherwise relay the format matching `RUN_AFTER`.
 
-Update the scope: if this feature is on the scope (`docs/scope/`) and the suite passes, tick its `Test it` box, then **offer `done`, don't gate it**: "Tests are in and passing, mark it `done`?" On the engineer's go, set the status `done` (At a glance table and heading) and mirror the spec `**Status**:` → `Accepted`. An `Assumed` spec does not block `done`; flag it ("owes ratification, `/architect` when you can") and let them decide. If tests fail or coverage is partial, leave `Test it` unticked and report. **Confirm the update as a closing gate** (don't skip it): report exactly what you ticked in each file, e.g. "Scope: ticked `Test it`, status → `done`. Spec: status → `Accepted`." No matching scope row → say so, don't finish silently. On `done`, advise `/clear` before the next feature: the scope and spec hold everything, a fresh session keeps the next build cheap. **Git:** if the nearest `AGENTS.md` `## Git` says `integration: on` and `commit` is not `manual`, offer to commit the suite with a one line subject (`test(<scope>): …`) plus the attribution trailer only when attribution is on (the default; root `AGENTS.md` `## Git` saying `attribution: off`, or any written rule there against attribution lines, means none: no `Co-Authored-By`, no session link); never push. (Effective tier = the feature's own tier tag if set, else the project `**Workflow:**` default. `/test` is the closer at `Beta`/`GA`; `Prototype` closes at `/develop`, `Alpha` at `/check verify`, so on those tiers this feature is already `done` or does not use `/test`. Honor an override tag; never default to a fixed chain.)
+Update the scope: if this feature is on the scope (`docs/scope/`) and the suite passes, tick its `Test it` box, then, at `Beta`, **offer `done`, don't gate it**: "Tests are in and passing, mark it `done`?" At `GA`, `/check review` and `/document` still follow: name the next one instead of offering `done`. On the engineer's go, set the status `done` (At a glance table and heading) and mirror the spec `**Status**:` → `Accepted`. An `Assumed` spec does not block `done`; flag it ("owes ratification, `/architect` when you can") and let them decide. If tests fail or coverage is partial, leave `Test it` unticked and report. **Confirm the update as a closing gate** (don't skip it): report exactly what you ticked in each file, e.g. "Scope: ticked `Test it`, status → `done`. Spec: status → `Accepted`." No matching scope row → say so, don't finish silently. On `done`, advise `/clear` before the next feature: the scope and spec hold everything, a fresh session keeps the next build cheap. **Git:** if the nearest `AGENTS.md` `## Git` says `integration: on` and `commit` is not `manual`, offer to commit the suite with a one line subject (`test(<scope>): …`) plus the attribution trailer only when attribution is on (the default; root `AGENTS.md` `## Git` saying `attribution: off`, or any written rule there against attribution lines, means none: no `Co-Authored-By`, no session link); never push. (Effective tier = the feature's own tier tag if set, else the project `**Workflow:**` default. `/test` is the closer at `Beta`; `GA` closes at `/document`, `Prototype` at `/develop`, `Alpha` at `/check verify`, so on those last two tiers this feature is already `done` or does not use `/test`. Honor an override tag; never default to a fixed chain.)
 
 Lead with the result; the per file list and AC traceability are in the test files (per `docs/conventions.md`). Template:
 
@@ -210,6 +211,7 @@ Heads up: <bugs the tests caught · file:line + the failing expectation> · <unc
 
 Only when `RUN_AFTER = no`, append the run steps: `<setup if INSTALL=deferred>` then `<RUN_COMMAND>` (watch one file with `<focused command>`). The framework choice is in `test-preferences.json`; the per test detail and AC traceability live in the test files, so don't reprint them.
 
+```
 **Not covered** (consider adding):
 - <gap and why>
 - AC-N, <criterion that can't be automated (visual/manual/env)> → defer to /check verify manual step   ← when TRACE_TO_CONTRACT=yes
