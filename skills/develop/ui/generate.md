@@ -14,10 +14,10 @@ Ask for a reference first (in the `SKILL.md` Step 0 round, with the other open q
 
 ```
 "Anything to steer the design?"   (header: "Direction")
-  - A site or brand URL       "I'll read it and pull the real colors and type"
+  - A site or brand URL       "I'll read it and pull the real colors and type"   (recommended: a real reference beats an invented one)
   - A design.md URL           "I'll fetch it, validate it, and adopt it"
   - Describe a style          "Tell me the feel and I'll derive the system"
-  - Nothing, suggest one      "I'll pick a direction and derive it"   (recommended)
+  - Nothing, suggest one      "I'll pick a direction and derive it"
 ```
 
 - **A screenshot or Figma after all?** Stop and route back through the guide's Step 0 (`ui/image.md` or `ui/mcp.md`). Replicating a real reference beats deriving one.

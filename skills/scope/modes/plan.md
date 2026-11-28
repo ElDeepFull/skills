@@ -100,8 +100,8 @@ Ask ONE consent question governing both the `(basis: …)` citations and any ref
 - question: "Add a References section to the scope (where the recommendations come from, and optionally links)? The intent and reasoning stay either way. The links option runs a subagent that web searches and fetches pages to confirm official docs and standards, which costs some extra tokens."
 - header: "References"
 - options:
-  - `No references, keep it clean (recommended)`
-  - `Sources only (named project sources and practices, no web fetch)`
+  - `No references, keep it clean`
+  - `Sources only (named project sources and practices, no web fetch)` (recommended: a checkable basis, no fetch)
   - `Sources plus web verified links (fetches pages to confirm the links, costs some extra tokens)`
 
 No references (or no answer): no `## References` section, no `(basis: …)` citations anywhere; the scope keeps its intent and reasoning and reads clean. Done.
