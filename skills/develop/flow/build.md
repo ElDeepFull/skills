@@ -116,7 +116,11 @@ Tracks:
   - [ ] `<command>` → <expected>     → AC-N
   ## Acceptance-criteria coverage
   - AC-1 … covered by step … · AC-2 … · …
+  ## Evidence
+  <!-- /check verify fills this: one line per behavior, the capture or command, the device, the date. -->
   ```
+
+  Leave the `## Evidence` heading empty: `/check verify` appends to it.
 - Relay the track's report (the `## /develop complete` block from `ui-guide.md` and/or `logical-guide.md`).
 - **Suggest the next step from the scope; make clear it is optional.** Phrase it as an offer the engineer can take or skip, e.g. "Suggested next: `/check verify <feature>`, or mark it done and move to the next thing, your call." The suggestion is this feature's **first unticked box**; all boxes ticked → point to the next feature. A feature with no `Verify it`/`Test it` box has none to suggest, just move on. Never present a stage as required, and never suggest a stage whose box is not on the feature.
   - **If the spec is `Assumed`**, suggest ratification first: `/architect <feature>: ratify the assumed <decision>` (it can catch a wrong assumption before you build further on it), but it is still the engineer's call.
