@@ -2,10 +2,10 @@ Reference shapes for writing the scope and the completion report. Rules live in 
 
 ## What keeps it readable (the format rules)
 
-- **Two parts:** a slim **At a glance** table for a quick scan, then **the plan** as clean feature sections grouped by phase. Build order is just the section order. There is no separate "build order" list to keep in sync.
+- **Two parts:** a slim **At a glance** table, then **the plan** as feature sections grouped by phase. Build order is the section order; no separate order list.
 - **Clean headings.** A heading is `### <N>. <Feature name>` plus a short status word and short tags **only when they carry real information** (`needs a decision`, a per feature approach override, a workflow tier override like `· GA`). Never a pipe delimited metadata row like `Title | P0 | inherit | …`.
 - **Each fact appears once.** Intent, the definition of done, tasks, and pointers live in the section; the At a glance table is the quick index. Status is shown in the table and beside the heading, and nowhere else.
-- **Only what is set.** No `n/a`, no `inherit`, no empty fields. A pointer line (`spec <n> · code in <path>`) appears **only once those exist**: the spec link added by `/architect` at capture, the code path by `/develop`.
+- **Only what is set.** No `n/a`, no `inherit`, no empty fields; the pointer line appears only once its targets exist (Legend).
 - **A feature grows a defined shape**: a one or two line **intent**, a single **Done when:** line (the acceptance criteria seeds), and **checkbox steps**. Not yet designed: **one box**, its entry command. Once its spec is captured, `/architect` fills the built ready shape (the Legend's lifecycle table). The atomic build tasks stay in the spec's `## Build plan`; the next step is always the first unticked box.
 
 ## Single file scope
@@ -50,9 +50,8 @@ Capture conventions, then install lint, format, and pre-commit enforcement from 
 - [ ] Check it runs clean: `/test`
 
 ### 3. Data model · in-progress
-<!-- DESIGNED: /architect captured spec 0002 and filled in the shape below. The 2 to 5 boxes under
-     "Build it" are a ROLLUP of the spec's ## Build plan: every table, column, and policy lives in
-     the spec, NOT here. This is what a feature looks like right after its spec is captured. -->
+<!-- DESIGNED: right after spec capture. The boxes under "Build it" roll up the spec's
+     ## Build plan; every table, column, and policy stays in the spec. -->
 Core entities every feature builds on: users, teams, memberships, standup entries, template.
 **Done when:** entities and relationships support later slices (reminders, templates, history) without a breaking migration.
 - [x] Design it (spec): `/architect data model`
@@ -104,9 +103,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 | `in-progress` (verified) | `/check verify` | `Build it` + milestones ticked; `Verify it` ticked |
 | `done` | **you, when you decide it is** (any skill sets it when you say so); `/sync` reconciles | boxes you ran ticked, skipped ones marked skipped; the tier's last stage (`Prototype` → after `/develop`; `Alpha` → after `/check verify`; `Beta` → after `/test`; `GA` → after `/document`) is the suggested point to call it done; `/sync` captures conventions |
 
-- **Next step** = the first unticked box (always a command or a tracked milestone).
 - **needs a decision** = run `/architect` first; otherwise straight to `/develop` (or `/audit` for standards & tooling). The tag drops once the spec is captured.
-- **Atomic build tasks live in the spec's `## Build plan`, not here**: the scope carries only the milestone rollup.
 - **Status** `planned` → `in-progress` → `done`, plus `existing` (pre-workflow) and `dropped` (de-scoped, kept for history).
 - **Approach tag** beside a heading (e.g. `· Facade`) overrides the project default for that feature; no tag = inherits it.
 - **Workflow tier tag** beside a heading (e.g. `· GA`, `· Prototype`) sets that one feature's rigor above or below the project default; no tag inherits the default. It decides the feature's check boxes and each skill's next suggestion.

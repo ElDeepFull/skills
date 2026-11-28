@@ -10,7 +10,7 @@ Read exactly one route file before continuing to Step 2:
 - `modes/plan-brownfield.md` when source files or a manifest show an existing codebase or an existing scope is being extended.
 - `modes/plan-greenfield.md` when there is no source code and no manifest yet.
 
-Do not read the other plan route files unless the classification changes. After the selected route has established the scope/workspace context, continue with Step 2 below.
+Read no other route file unless the classification changes; then continue with Step 2.
 
 ### Step 2: Ask (generated question walk, as decision panels)
 
@@ -35,11 +35,11 @@ Decides how every feature is sliced and sequenced. No fixed procedure; reason ab
 
 Reason out the pick, never hardcode it or its mechanics: default for a proper production build is Tracer Bullet; shift only when the goal calls for it (fast validation of one core loop → Skateboard; the experience/funnel is the product → Journey; a quick clickable prototype → Facade, said plainly to be prototype grade). One line why in terms of this product. Never name a tool; the approach shapes how, not with what.
 
-**Once the approach is chosen, read its persona file and adopt that engineer's role for decomposition** (`approaches/tracer-bullet.md`, `approaches/skateboard.md`, `approaches/facade.md`, or `approaches/journey.md`). Read only the chosen one. Each persona defines how that engineer slices, what the first slice or deliverable is, what is real vs deferred, and the sequencing, with a worked example. All slicing and sequencing in Step 4 and Step 5 follows that persona. A per feature override (Step 5) reads that feature's chosen persona and applies it to that feature only.
+**Once the approach is chosen, read its persona file and adopt that engineer's role for decomposition** (`approaches/tracer-bullet.md`, `approaches/skateboard.md`, `approaches/facade.md`, or `approaches/journey.md`). Read only the chosen one. All slicing and sequencing in Step 4 and Step 5 follows that persona. A per feature override (Step 5) reads that feature's chosen persona and applies it to that feature only.
 
-Record it (the propagation source) in the scope header: `Build approach: <name> (<one-line principle>)`. A project wide convention: `/audit` and `/sync` persist it into root `AGENTS.md`; `/architect`, `/develop`, `/check verify` read and honor it. It also sets each feature's Phase (its slice / journey), shown in the At a glance table and as section grouping.
+Record it in the scope header: `Build approach: <name> (<one-line principle>)` (`/audit` and `/sync` persist it into root `AGENTS.md`). It also sets each feature's Phase (its slice / journey), shown in the At a glance table and as section grouping.
 
-Header value = project default; a single feature may override via the optional per feature Approach (Step 5), a tag beside its heading (e.g. `· Facade`). Precedence: own tag if set, else project default; tag only when it differs (no tag = inherit).
+A single feature may override it with the Step 5 Approach tag (precedence per the template legend).
 
 ### Step 4: Foundations first sequencing (a principle every build approach obeys)
 
@@ -60,9 +60,9 @@ From the answers, produce the feature list: foundations first (Step 4), then sli
 - **Needs spec?**: the invent test: would building it require a decision the engineer hasn't made? Yes for a provider/library choice, a data model, a cross cutting pattern, the design system, a whole page/screen with no spec yet, or behavior that is not trivial (search, filtering, recommendations). No only for genuinely pure implementation an existing `design.md`/spec/convention covers. Unsure → yes; an unflagged decision is the expensive miss. `GA`/`Beta` tier → almost always yes.
 - One decision per spec: multiple distinct decisions in one feature → one `Needs spec: yes` item each, never one lumped "strategy" spec. Several sharing one broad decision that then splits → an umbrella that dependents reference; never mark a dependent `no` when it carries its own decision.
 
-No build task breakdown here. A not yet designed feature gets exactly one checkbox, its entry command: `/architect <feature>` when it `needs a decision`, else `/develop <feature>` (the coding standards and tooling foundation's first box is `/audit`, never `/develop`). Never enumerate UI / data model / API / test sub tasks; `/architect` fills the built ready shape on spec capture (see What this skill does; atomic tasks stay in the spec). The next step is then always the first unticked box, always a command or tracked milestone (no separate `Next:` line). See the lifecycle table in `scope-template.md`.
+No build task breakdown here: a not yet designed feature gets one box, its entry command (`/architect <feature>` when it `needs a decision`, else `/develop <feature>`; the tooling foundation's first box is `/audit`). `/architect` fills the built ready shape on spec capture.
 
-Analysis/inventory is not a scope row: cataloguing duplication, listing call sites, auditing current state is decision support research living with the spec (`/architect` puts it in the spec's `rationale.md`). Never plan a row or step that writes a `.md` into `docs/scope/`.
+Analysis or inventory is never a scope row; it lives with the spec (Artifact ownership).
 
 ### Step 5b: Recommend the workflow depth (decision panel)
 

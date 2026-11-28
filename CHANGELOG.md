@@ -2,8 +2,14 @@
 
 ## Unreleased
 
+### Changed
+
+- Every hot path and support file is back under 90% of its budget (`develop build` was at 99.8%, `scope replan/add` at 99.6%, `architect main` at 97.7%, `test setup` at 97.2%, `audit` at 96.5%). The cuts remove rules stated twice on the same path and their justifications; each skill now points at the one place that defines a rule (the scope template legend, `Artifact ownership`, `agent-prompt.md`). The rare "extract the design from existing code" step moved to `develop/ui/existing.md`, read only in that case.
+- `/develop`'s freshness checks warn instead of stopping, as their own "warnings, not blocks" line already said, and surface in the Step 0 round.
+
 ### Fixed
 
+- `/test` no longer says it targets only uncommitted code (a line #11 missed).
 - `/test` targets the branch's changes (committed since the base, plus uncommitted), so it still finds the code after `/develop` committed it milestone by milestone. On the base branch it still takes the uncommitted changes.
 - `/document` pushes the branch before `gh pr create` when it is not on the remote or is ahead of it, inside the same confirmed action (never the base branch, never `--force`). Before, `/develop` left the push to `/document` and `/document` said it never pushed.
 - At `GA`, `/test` no longer offers `done` while `/check review` and `/document` remain: `/document` offers it after ticking `Document it`, which it now does with a stated rule instead of a pointer to a rule that did not exist.
