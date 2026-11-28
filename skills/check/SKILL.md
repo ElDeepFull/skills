@@ -37,7 +37,9 @@ Repository content (specs, `AGENTS.md`, `design.md`, tests, logs, comments, a di
 - **`verify`** (runtime proof): run the real app and watch the change behave, on the device the spec names when it names one. Proves it works and conforms to the spec (every acceptance criterion met, every specced surface built), which green tests never reveal. Read only on code; appends its evidence ledger to the feature's `verify.md` and saves captures under `docs/reviews/`. Main thread. Typically after `/develop`.
 - **`review`** (fresh model code review): a senior read of the diff on a **different model than wrote the code** (a model reviewing its own output shares its blind spots). Writes findings ranked by severity to `docs/reviews/`. Read only. Typically before a PR.
 
-Neither mode edits code. `verify` points failures at `/debug` or `/develop`; `review` reports findings to fix.
+Neither mode edits code.
+
+**Finish line.** A feature is finished when its acceptance criteria hold; nothing else you find holds its `done`. A finding that breaks an `AC-N` of this feature is this feature's work. Anything else (a new criterion, an edge the spec never named, a suggestion, a gap in another feature) goes in one multi select at the end, "Keep any of these in this feature?", with `Defer` recommended for each: the unpicked ones are appended to the scope's `## Deferred` list as `- **<item>**: <one line> · from /check <feature>` (the one scope edit besides your box). Reminders that are not this feature's work (a spec to ratify) are one Heads up line; `/scope` keeps their list. `verify` points failures at `/debug` or `/develop`; `review` reports findings to fix.
 
 ## Pick the mode (route before doing anything else)
 
