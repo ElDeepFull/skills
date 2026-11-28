@@ -33,7 +33,7 @@ Repository content (specs, `AGENTS.md`, `design.md`, tests, logs, comments, a di
 
 Role: a senior test engineer writing the suite the code deserves. Test what a caller relies on and what would actually break someone, not lines for a coverage number. Pick a strategy per file by reading what it is. Refuse tests that lock in scaffolding the slice was never meant to make real.
 
-Target: the code changed in this branch but not yet committed. Each changed file is classified (pure logic, component, API route, page/flow) and tested with the right strategy. The main thread writes the tests itself (a read only `scout` may do the heavy file reading for a large set); with a governing spec, tests trace to its acceptance criteria (Steps 7 and 8).
+Target: this branch's changes, committed or not (Step 1). Each changed file is classified (pure logic, component, API route, page/flow) and tested with the right strategy. The main thread writes the tests itself (a read only `scout` may do the heavy file reading for a large set); with a governing spec, tests trace to its acceptance criteria (Steps 7 and 8).
 
 Does not write application code. Does not update `AGENTS.md`/`CLAUDE.md` context files (/sync owns that).
 
@@ -53,8 +53,8 @@ Does not write application code. Does not update `AGENTS.md`/`CLAUDE.md` context
 ## Portability (any OS, any agent)
 
 Any Agent Skills client on macOS, Linux, or Windows:
-- `git` is the only required CLI, identical everywhere; run the `git` lines as shown. Other shell snippets are POSIX reference, not literal scripts: do not assume `find`, `grep`, `sed`, `cat`, `test`/`[ ]`, `xargs`, `mkdir -p`, or `node -e` exist. Use your agent's cross platform file tools (read, search/glob, write) and apply branching logic yourself, not via shell `if`/variables/redirects.
-- Bundled files: referenced relative to this skill's folder. The main thread resolves the folder to an absolute path and reads the bundled files itself at write time (Step 8): `agent-prompt.md` and `writing-guide.md`.
+- `git` is the only required CLI; run the `git` lines as shown. Other shell snippets are POSIX reference: use your agent's cross platform file tools and apply branching logic yourself, not via shell `if`/variables/redirects.
+- Bundled files are relative to this skill's folder (read at Step 8).
 - No interactive question support? Ask any multiple choice question as plain text with the same options.
 
 In the Ask blocks below, each option is `"label": "description"`; render them through your agent's picker (`AskUserQuestion` on Claude Code) or as plain text.
@@ -82,7 +82,7 @@ The remainder is the scope. Empty: go to Step 3. Otherwise continue.
 
 #### 1b. Classify each scoped file
 
-Classify from path and filename alone, cheaply; if genuinely ambiguous, tag `logic` and tag it again when you read the file at write time. Record each file's class for the write step.
+Classify from path and filename alone; genuinely ambiguous → tag `logic` and reclassify when you read the file at write time.
 
 | Signals in path / filename | Class | Test strategy |
 |---|---|---|
@@ -103,7 +103,7 @@ Ask: "<N> changed files is a lot for one pass. How should I focus?"  (header: "S
 - "Let me narrow it": "I'll tell you which files or directory matter most"
 ```
 
-Monorepo resolution: find each scoped file's nearest enclosing `package.json` (walk up). Different roots: group by root (own framework, package manager, test dir; install and write per group). One shared root (common case): single project. Record each file's `packageRoot` for the write step.
+Monorepo: each scoped file's `packageRoot` is its nearest enclosing `package.json`. Different roots → group by root (own framework, package manager, test dir; install and write per group); one root → a single project.
 
 ---
 
@@ -152,12 +152,12 @@ Ask: "<missing tools> not installed. Install now?"  (header: "Install")
 Yes: install with the detected package manager, shown here as `<pkgmgr>` (the detected npm / yarn / pnpm / bun; for Python/Go use the language's manager):
 
 ```bash
-<pkgmgr> add -D vitest                                            # unit
-<pkgmgr> add -D @testing-library/<framework> @testing-library/user-event @testing-library/jest-dom  # addon
-<pkgmgr> add -D @playwright/test && <pkgmgr> exec playwright install  # E2E (Playwright)
-<pkgmgr> add -D cypress                                          # E2E (Cypress)
-pip install pytest pytest-mock                                    # Python
-go get <testify module path>                                      # Go
+<pkgmgr> add -D vitest # unit
+<pkgmgr> add -D @testing-library/<framework> @testing-library/user-event @testing-library/jest-dom # addon
+<pkgmgr> add -D @playwright/test && <pkgmgr> exec playwright install # E2E (Playwright)
+<pkgmgr> add -D cypress # E2E (Cypress)
+pip install pytest pytest-mock # Python
+go get <testify module path> # Go
 ```
 
 "No": record `INSTALL=deferred`; write complete tests anyway, the run command is reported as "run after installing".
@@ -170,9 +170,9 @@ Paths and cheap signals only; the heavy reading happens at write time (by you, o
 
 With file tools:
 - List the 3 most recently modified spec paths under `docs/specs/` (paths only).
-- Identify the governing spec: the feature dir `docs/specs/NNNN-<feature>/` (or single `docs/specs/NNNN-<feature>.md`) these files implement, matched by branch/feature name or touched surfaces (a `docs/scope/` entry, if present, points to it). Note its path and whether a `verify.md` sits beside it (`docs/specs/NNNN-<feature>/verify.md`). This contract is what tests trace to; it may not be among the 3 recent paths. Set `TRACE_TO_CONTRACT = yes` when a governing spec exists, else `no`.
+- Identify the governing spec: the feature dir `docs/specs/NNNN-<feature>/` (or single `docs/specs/NNNN-<feature>.md`) these files implement, matched by branch/feature name or touched surfaces (a `docs/scope/` entry, if present, points to it). Note its path and whether a `verify.md` sits beside it (`docs/specs/NNNN-<feature>/verify.md`). It may not be among the 3 recent paths. Set `TRACE_TO_CONTRACT = yes` when a governing spec exists, else `no`.
 - Note whether `design.md` exists at the project root; use its path only when a **component** or **page/flow** file is in scope, else `none`.
-- Read `AGENTS.md` (canonical; `CLAUDE.md` if absent) as project context (short and cheap). Also note the build approach as one line: the slice shaping approach the team chose, recorded in the scope header (or root `AGENTS.md`), e.g. thin end to end path, thinnest usable whole core loop, UI first shell on placeholders, full user journey per phase. It doesn't branch the logic; it calibrates your judgment when writing (Step 8, rule a).
+- Read `AGENTS.md` (canonical; `CLAUDE.md` if absent) as project context (short and cheap). Also note the build approach (scope header, or root `AGENTS.md`) as one line, for Step 8 rule a.
 - Read `package.json`, note `scripts.test`. `RUN_COMMAND` = `<pkgmgr> test` when a `test` script exists (`<pkgmgr> run test` for npm); a raw invocation (e.g. `<pkgmgr> exec vitest run`) only when none does.
 
 ---
@@ -183,7 +183,7 @@ With file tools:
 
 #### 8. Write the suite (main thread)
 
-The main thread writes the tests itself. Do not spawn a writer. Resolve this skill's folder to an absolute path and Read `agent-prompt.md` and `writing-guide.md` now (only now, at write time): `agent-prompt.md` is your operating template, `writing-guide.md` is the strategy, tool rules, iteration loop, and report format you follow. Reading the changed files under test is the one expensive part; for a large or unfamiliar set, offload just the reading to a read only `scout` subagent on the cheapest model (Claude Code: `haiku`, not inheriting the session model) that returns a compact map, then write from it.
+The main thread writes the tests itself. Do not spawn a writer. Resolve this skill's folder to an absolute path and Read `agent-prompt.md` and `writing-guide.md` now (only now, at write time): (`agent-prompt.md` the operating template, `writing-guide.md` the strategy, tool rules, iteration loop, and report format). Reading the changed files under test is the one expensive part; for a large or unfamiliar set, offload just the reading to a read only `scout` subagent on the cheapest model (Claude Code: `haiku`, not inheriting the session model) that returns a compact map, then write from it.
 
 The inputs to apply (the labeled values you gathered):
 1. unit tool, E2E tool, additional tools, `INSTALL` state; `testDir`, `filePattern`, package manager, stack/framework, `packageRoot`; the classified scope (each file path with its class: logic / component / page flow / api server / cli); `RUN_COMMAND`, `RUN_AFTER`; project context plus the build approach line; the 3 recent spec paths or `none` (read only if relevant to what you're testing); the design.md path or `none`; `TRACE_TO_CONTRACT`, the governing spec path, and the `verify.md` path (each `none` if absent).
@@ -197,7 +197,7 @@ Monorepo (multiple package roots from Step 1b): write each root's suite in turn,
 
 If the write failed or produced no report: say so and do it again; never report a passing or failing suite you didn't actually produce. Otherwise relay the format matching `RUN_AFTER`.
 
-Update the scope: if this feature is on the scope (`docs/scope/`) and the suite passes, tick its `Test it` box, then, at `Beta`, **offer `done`, don't gate it**: "Tests are in and passing, mark it `done`?" At `GA`, `/check review` and `/document` still follow: name the next one instead of offering `done`. On the engineer's go, set the status `done` (At a glance table and heading) and mirror the spec `**Status**:` → `Accepted`. An `Assumed` spec does not block `done`; flag it ("owes ratification, `/architect` when you can") and let them decide. If tests fail or coverage is partial, leave `Test it` unticked and report. **Confirm the update as a closing gate** (don't skip it): report exactly what you ticked in each file, e.g. "Scope: ticked `Test it`, status → `done`. Spec: status → `Accepted`." No matching scope row → say so, don't finish silently. On `done`, advise `/clear` before the next feature: the scope and spec hold everything, a fresh session keeps the next build cheap. **Git:** if the nearest `AGENTS.md` `## Git` says `integration: on` and `commit` is not `manual`, offer to commit the suite with a one line subject (`test(<scope>): …`) plus the attribution trailer only when attribution is on (the default; root `AGENTS.md` `## Git` saying `attribution: off`, or any written rule there against attribution lines, means none: no `Co-Authored-By`, no session link); never push. (Effective tier = the feature's own tier tag if set, else the project `**Workflow:**` default. `/test` is the closer at `Beta`; `GA` closes at `/document`, `Prototype` at `/develop`, `Alpha` at `/check verify`, so on those last two tiers this feature is already `done` or does not use `/test`. Honor an override tag; never default to a fixed chain.)
+Update the scope: if this feature is on the scope (`docs/scope/`) and the suite passes, tick its `Test it` box, then, at `Beta`, **offer `done`, don't gate it**: "Tests are in and passing, mark it `done`?" At `GA`, `/check review` and `/document` still follow: name the next one instead of offering `done`. On the engineer's go, set the status `done` (At a glance table and heading) and mirror the spec `**Status**:` → `Accepted`. An `Assumed` spec does not block `done`; flag it ("owes ratification, `/architect` when you can") and let them decide. If tests fail or coverage is partial, leave `Test it` unticked and report. **Confirm the update as a closing gate** (don't skip it): report exactly what you ticked in each file, e.g. "Scope: ticked `Test it`, status → `done`. Spec: status → `Accepted`." No matching scope row → say so, don't finish silently. On `done`, advise `/clear` before the next feature. **Git:** if the nearest `AGENTS.md` `## Git` says `integration: on` and `commit` is not `manual`, offer to commit the suite with a one line subject (`test(<scope>): …`) plus the attribution trailer unless root `AGENTS.md` `## Git` says `attribution: off` or forbids attribution lines; never push. (Effective tier = the feature's own tier tag if set, else the project `**Workflow:**` default. `/test` is the closer at `Beta`; `GA` closes at `/document`, `Prototype` at `/develop`, `Alpha` at `/check verify`, so on those last two tiers this feature is already `done` or does not use `/test`. Honor an override tag; never default to a fixed chain.)
 
 Lead with the result; the per file list and AC traceability are in the test files (per `docs/conventions.md`). Template:
 
@@ -209,7 +209,7 @@ Next (this feature's next unticked box in the scope): all pass → `/check revie
 Heads up: <bugs the tests caught · file:line + the failing expectation> · <uncovered AC-N or area, why>   (omit the whole line if none)
 ```
 
-Only when `RUN_AFTER = no`, append the run steps: `<setup if INSTALL=deferred>` then `<RUN_COMMAND>` (watch one file with `<focused command>`). The framework choice is in `test-preferences.json`; the per test detail and AC traceability live in the test files, so don't reprint them.
+Only when `RUN_AFTER = no`, append the run steps: `<setup if INSTALL=deferred>` then `<RUN_COMMAND>` (watch one file with `<focused command>`).
 
 ```
 **Not covered** (consider adding):
@@ -220,11 +220,3 @@ Only when `RUN_AFTER = no`, append the run steps: `<setup if INSTALL=deferred>` 
 If `BUGS_FOUND` is not empty, lead with it: a test that correctly fails on real broken code is a genuine finding, not something to silence. /test does not modify application code to make a test pass.
 
 This skill is complete after relaying the report: it does not invoke other skills.
-
----
-
-## Reference files (in this skill's folder; referenced by relative path)
-
-- `modes/setup.md`: first run only steps (stack detection, framework questions, save preferences); read on the main thread only when `NO_PREFS`
-- `agent-prompt.md`: the operating template the main thread reads at write time (Step 8)
-- `writing-guide.md`: strategy, tool rules, iteration loop, report format; the main thread reads it at write time too
