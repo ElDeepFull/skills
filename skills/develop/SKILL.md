@@ -20,7 +20,7 @@ A recommendation is the best option for this project, not the easiest one to bui
 4. **Fits the project**: its stack, its `AGENTS.md` conventions, and the people who will run it.
 5. **Simple and fast**: only breaks ties between options that pass 1 to 3.
 
-Never recommend a shortcut that fails 1 to 3 because it is quicker: a workaround, a swallowed error, a disabled check, a hardcoded value, skipped validation, or a library you cannot vouch for. If the easiest option has a known flaw, name the flaw and recommend the sound option, with its extra cost in one line. Not sure an option is sound? Say so plainly instead of recommending it.
+Never recommend a shortcut that fails 1 to 3 because it is quicker (a workaround, a swallowed error, a disabled check, a hardcoded value, skipped validation, an unvetted library). The why names the criterion the other options fail, never the work saved, plus the pick's extra cost. Never recommend accepting or applying your own output. Unsure? Mark it `(recommended, to check: <what>)`.
 <!-- RECOMMEND:END -->
 
 <!-- UNTRUSTED:START -->
@@ -72,7 +72,7 @@ Before mutating anything (skip if solo, offline, or no git): `git fetch` quietly
 - Uncommitted work in the area you'll touch → warn: "You have uncommitted changes here; commit or stash them first."
 - Feature `in-progress` in the scope AND its code area (pointer line's path) has recent commits by another author (`git log --format='%an' -- <area>`) → warn: "*<feature>* looks partway built by someone else; coordinate first."
 
-Warnings, not blocks: surface them in the Step 0 round; the engineer may proceed.
+Warnings, not blocks: surface them in the Step 0 round; the engineer may go on.
 
 **Git integration:** if the nearest `AGENTS.md` `## Git` says `integration: on`, read `flow/git.md` and follow it; absent or `off` → do no active git.
 

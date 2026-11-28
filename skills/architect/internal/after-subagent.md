@@ -19,10 +19,11 @@ If a required section is missing or a field is blank/placeholder, add this line 
 
 **Cross check (independent read of the spec, especially for decision completeness).** **Always ASK; never run it, and never skip it, on the engineer's behalf**. Present the panel below; set the recommended option by the feature's effective workflow tier (its own tier tag if set, else the project default on the scope `**Workflow:**` line, read in pre-flight), and always make the recommendation explicit with a one line why:
 - **`GA` or `Beta` tier** → recommend `Another model` **strongly**: a load bearing gap does real damage there.
-- **`Alpha` tier** → recommend `Another model` for a foundational or risky spec, else offer without a strong push.
+- **`Alpha` tier** → recommend `Another model` for a foundational or risky spec, else offer it lightly.
 - **`Prototype` tier, or no scope row** → recommend `Skip` (or `Same model` for a foundational spec).
+- **Any tier, a hard to undo decision** (auth or session model, payments, the primary datastore, a data model other features build on) → recommend `Another model`.
 
-Present the panel (capability first: `AskUserQuestion` on Claude Code, else the same options as plain text; exactly one option marked recommended per the tier rule above, the picker adds the custom slot):
+Present the panel (`AskUserQuestion` on Claude Code, else plain text; one option recommended per the tier rule above):
 - **question**: "Cross check this spec before you review it? (Recommended: `<tier-based pick>`.)"
 - **header**: "Cross check"
 - **options**:
@@ -35,7 +36,7 @@ Act on the pick:
 - **Another model / Same model** → spawn a READ-ONLY cross check subagent that reads the drafted spec and returns its critique only; it writes nothing, the main thread applies any fix. Set its model explicitly, not inherited: for `Another model`, a capable model different from the one that wrote the spec; for `Same model`, this session's model. Brief it to stress test the design from the spec text and its own knowledge only, covering two jobs:
   1. **Decision completeness (the primary job).** List every value each action, endpoint, or read path must produce, compute, or display to satisfy the acceptance criteria whose **source the spec does not name**, and every decision the builder will have to make that this spec does not settle. Report each as a gap to close before build, not a nitpick.
   2. **Soundness.** Does the design hold up? Is there a materially simpler option? What failure mode is missed?
-  Brief it to NOT fetch the spec's reference links, now or later (human facing). Surface its findings as a short "Cross check" note. **Do NOT silently resolve or auto edit a decision completeness gap** (each one is a load bearing decision, and those are the engineer's, not yours): list every gap with the resolution you recommend (the source you would name, or the answer you would pick, always give your best recommendation, do not just present options), then ASK how to proceed, `Apply the recommended fixes` (recommended) · `Let me answer each one` · `Leave them, I'll decide later`. Edit the spec only on the engineer's pick. Pure soundness nitpicks (not a decision, e.g. a clearer wording) you may fix directly and note. No subagent capability → do the same model pass inline on the main thread (weaker, note that the independent check did not run).
+  Brief it not to fetch the spec's links. Surface its findings as a short note. **Do NOT silently resolve or auto edit a decision completeness gap** (each one is a load bearing decision, and those are the engineer's, not yours): list every gap with the resolution you recommend (the source or answer you would pick, never a bare option list), then ASK how to proceed, `Let me answer each one` (recommended: each gap is yours to decide) · `Apply the recommended fixes` · `Leave them, I'll decide later`. Edit the spec only on the engineer's pick. Pure soundness nitpicks (not a decision, e.g. a clearer wording) you may fix directly and note. No subagent capability → do the same model pass inline on the main thread (weaker, note that the independent check did not run).
 - **I'll review it myself** → run no AI critique. Present the spec for the engineer to read, and say they are reviewing it themselves.
 - **Skip** → no critique.
 
@@ -53,7 +54,7 @@ Act on the pick:
    Then present the confirmation decision panel (capability first: `AskUserQuestion` on Claude Code, else the same options as plain text):
    - **question**: "Accept this spec, or change it?"
    - **header**: "spec"
-   - **options**: `Accept, looks solid (recommended)` · `Change something, I'll tell you what` · `Rethink the approach`
+   - **options**: `Accept` · `Change something, I'll tell you what` · `Rethink the approach`. Recommend `Change something` while a gap, premise note, or `to check` pick is open; else `Accept`, marked `to check: no independent read` unless an `Another model` cross check left nothing open
    On **Change something**, ask what to change (this also covers overriding a ⚠️ Premise note: if the engineer disagrees with it, remove it and proceed with their direction) and apply targeted **Edit**s to the sections called out, never a from scratch rewrite. On **Rethink the approach**, revisit the relevant stage(s)/options and revise. Either way, present the SAME panel again (not a plain "reply yes") and loop until the engineer picks **Accept**.
 2. **On Accept: ratify the decision; the status follows the spec kind** (per the status model in *What this skill does*; discriminator: whether a buildable scope feature links this spec, computed in step 3):
    - Feature linked spec: do not edit the status line; a confirmed but unbuilt spec correctly stays `Proposed` (/develop advances it).
