@@ -72,7 +72,7 @@ Before mutating anything (skip if solo, offline, or no git): `git fetch` quietly
 - Uncommitted work in the area you'll touch → warn: "You have uncommitted changes here; commit or stash them first."
 - Feature `in-progress` in the scope AND its code area (pointer line's path) has recent commits by another author (`git log --format='%an' -- <area>`) → warn: "*<feature>* looks partway built by someone else; coordinate first."
 
-Warnings, not blocks: surface them in the Step 0 round, and the engineer may proceed.
+Warnings, not blocks: surface them in the Step 0 round; the engineer may proceed.
 
 **Git integration:** if the nearest `AGENTS.md` `## Git` says `integration: on`, read `flow/git.md` and follow it; absent or `off` → do no active git.
 
