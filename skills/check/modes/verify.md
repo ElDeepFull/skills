@@ -132,12 +132,13 @@ Missing = never built (a scope miss); not applied = built but not live/correct a
 This skill exists to prove the change works by running it. Reading the code, seeing green tests, or reasoning that it *should* work are not observations, and none of them may produce a ✅ or a PASS. Apply these rules literally:
 
 1. **No evidence, no ✅.** A behavior is `met` only if you can cite the ledger entry from Step 3 that proves it: the command and its output, the URL and what rendered, the screenshot path, the query and its result. Cite it inline in the report. If you cannot cite it, the behavior is `blocked`, not `met`.
-2. **Never started, never PASS.** If you did not actually launch and exercise the app in this run (no dev server, no request sent, no command run), you may not emit PASS or ✅ for anything. Report `blocked` for every behavior, say plainly that nothing was exercised and why, and stop.
-3. **A tool you could not use is a block, not a pass.** No browser MCP, no database MCP, missing credentials, a build that will not start: each makes the behaviors that needed it `blocked`. Degrading to "looks right in the code" is the exact failure this skill is built to prevent.
+2. **Never started, never PASS.** If you did not actually launch and exercise the app in this run (no dev server, no request sent, no command run), you may not emit PASS or ✅ for anything. Report `blocked` for every behavior, say plainly that nothing was exercised and why, then offer the hand check (6) and stop.
+3. **A tool you could not use is a block, not a pass.** No browser MCP, no database MCP, missing credentials, a build that will not start: each makes the behaviors that needed it `blocked` (unless attested by hand, rule 6). Degrading to "looks right in the code" is the exact failure this skill is built to prevent.
 4. **Say what you did not check.** If some behaviors were exercised and others were not, the report must list the unexercised ones under Blocked. A partial run reported as a full pass is worse than no run.
 5. **A device run is a real run.** A screenshot from a browser during a mobile check proves the web build, not the app. If you verified on a simulator while the device matrix names a real device, say which one you used, and mark the behavior `blocked` when the difference matters (camera, notifications, biometrics, performance).
+6. **Verified by hand counts, as the engineer's evidence.** Behaviors still `blocked` because the device, simulator or tool is not available here: ask once, at the end, one multi select, "Which of these did you verify yourself, by hand?" Each picked one is `met (attested)`: its ledger line reads `attested by the engineer, by hand, on <device>, <date>`. Never present it as something you observed. An attested tick is final: no later run checks it again. Unpicked ones stay `blocked`.
 
-Overall verdict PASS requires every behavior verified with cited evidence, and (when a spec contract was loaded) every `AC-N` met and every specced surface present. Anything else is FAIL or BLOCKED.
+Overall verdict PASS requires every behavior verified with cited evidence or attested (`PASS (attested)` when any is), and (when a spec contract was loaded) every `AC-N` met and every specced surface present. Anything else is FAIL or BLOCKED.
 
 ### Step 5: Report
 
@@ -145,7 +146,7 @@ Update the scope: if this feature is on the scope (`docs/scope/`) and the verdic
 
 - **On PASS, offer `done`, don't gate it.** If `Verify it` is the feature's last box (`Alpha` tier), suggest marking it `done`: "Verified and passing, mark it `done`, or keep going, your call." On the engineer's go, set `done` and mirror the spec's `**Status**:` line `In Progress` → `Accepted` (surgically; not `In Progress` → flag). If there are later boxes (`Test it` at `Beta`/`GA`), suggest `/test <feature>` as the next step, but the engineer may mark `done` and skip it. An `Assumed` spec does not block `done`; flag it ("owes ratification, `/architect` when you can") and let them decide.
 
-**Persist the evidence, not just the ticks.** Append or update `## Evidence` in `verify.md` with the ledger rows you cited (no `verify.md`, because the change had no spec: keep the ledger in the report): one line per behavior, the evidence (URL, capture path, or command and result), the device when there was one, and the date. The ticks say what passed; this section says why, for `/check review`, for `/test`, and for a human reviewer. A tick with no evidence line under it is a claim, and the next run should treat it as one.
+**Persist the evidence, not just the ticks.** Append or update `## Evidence` in `verify.md` with the ledger rows you cited (no `verify.md`, because the change had no spec: keep the ledger in the report): one line per behavior, the evidence (URL, capture path, or command and result), the device when there was one, and the date. The ticks say what passed; this section says why, for `/check review`, for `/test`, and for a human reviewer. A tick with no evidence or attested line under it is a claim, and the next run should treat it as one.
 
 On FAIL or BLOCKED, tick nothing and report the gaps. Advise `/clear` before moving to a new feature (the spec and `verify.md` hold the state, so a fresh session loses nothing and stays cheap).
 
@@ -158,7 +159,7 @@ Lead with the verdict; list only what failed or is owed; point to verify.md for 
 ## /check verify <feature> · <PASS | FAIL | BLOCKED>
 
 **<PASS: all N behaviors met, every specced surface built · FAIL: M of N failed · BLOCKED: K couldn't be exercised>.**   (never PASS or ✅ if you did not actually run the app; say "not started")
-Next (this feature's next unticked box in the scope): PASS → `/test <feature>` if a `Test it` box remains, else the next feature · FAIL → `/debug <feature>` · missing surface → `/develop <feature>` · BLOCKED → what's needed to run it
+Next (this feature's next unticked box in the scope): PASS → `/test <feature>` if a `Test it` box remains, else the next feature · FAIL → `/debug <feature>` · missing surface → `/develop <feature>` · BLOCKED → confirm it by hand (rule 6), or what's needed to run it
 
 Failing / owed (omit if PASS):
 - <behavior or AC-N>: <what went wrong + evidence path> → <run /debug | build it, specced but missing | apply the migration, built but not live>
