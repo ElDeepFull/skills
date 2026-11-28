@@ -163,7 +163,7 @@ Then write the spec, applying:
 
 **References and links: reuse the Stage (c) `REFERENCES_LEVEL`; do not fetch now.** Write the `## References` section and `(basis: ...)` citations at that level, per *On sourcing & citations* in `agent-prompt.md`. The Stage (c) checks ran once; reuse only the links they confirmed, and cite any unverified source by name with no URL. Only if Stage (c) never ran (e.g. the documentation path), present the References consent panel now (recommended pick `No references, keep it clean`) and set `REFERENCES_LEVEL` to `none` or `sources` (`sources+links` is not offered, no fetch is available at write time).
 
-The inputs to apply (from the design conversation and pre-flight):
+The inputs to apply (from the conversation and pre-flight):
 1. Design topic (the user's message)
 2. The inferred framing: MODE, platform (web/mobile/API), stack & conventions (from `AGENTS.md`), and any constraints/compliance inferred or confirmed
 2a. The feature's build approach (pre-flight) → `BUILD_APPROACH`
