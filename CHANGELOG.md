@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 (2026-11-28) · tag `v3.1.0`
 
 ### Changed
 
