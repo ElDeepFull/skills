@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (3.0.0)
+## 3.0.0 (2026-11-28) · tag `v3.0.0`
 
 Back to the original doctrine of `jsmastery-pro/skills`: the engineer decides, the agent asks before it builds anything that was not decided. The fork's improvements stay.
 
