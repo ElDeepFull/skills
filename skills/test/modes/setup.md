@@ -18,7 +18,7 @@ Skip Q1 unless the engineer chose "set up a framework".
 
 **Q1: Framework for unit/integration** (first run, engineer opted to set up tests)
 
-Filter by detected language. List an already installed tool first with `(already installed)` appended and treat it as recommended. The `(recommended)` tags below mark today's common default per language, not a mandate: prefer whatever the project or team already uses.
+Filter by detected language. List an already installed tool first with `(already installed)` appended and treat it as recommended. The `(recommended)` tags below mark today's common default per language, not a mandate: prefer whatever the project or team already uses, and the picker's Other slot takes any choice.
 
 | Language | Options (max 4) |
 |---|---|
@@ -27,7 +27,7 @@ Filter by detected language. List an already installed tool first with `(already
 | Go | `testing` + testify (recommended), `testing` stdlib only |
 | Rust | `cargo test` (built in), no question needed, skip |
 
-Unlisted language: ask with whatever tools you detect.
+Unlisted language: ask with whatever tools you detect; the picker's automatic Other covers free text, so add no own Other option.
 
 ```
 Ask: "Which framework for unit & integration tests?"  (header: "Framework")
@@ -55,8 +55,6 @@ Skip Q3 entirely if scope is logic/api/cli only.
 
 ## Step 6: Save preferences
 
-`runAfterWrite` is `true` unless the engineer said, during setup, that they run tests themselves; ask nothing extra for it.
-
 Write `test-preferences.json` at the project root. It has two shapes, and which one you write depends on what the engineer chose at Q0.
 
 **Framework shape** (a runner is set up):
@@ -69,8 +67,7 @@ Write `test-preferences.json` at the project root. It has two shapes, and which 
   "e2eTool": "<playwright|cypress|none>",
   "testDir": "<conventional dir for the tool>",
   "filePattern": "<*.test.ts>",
-  "packageManager": "<npm|pnpm|yarn|bun>",
-  "runAfterWrite": true
+  "packageManager": "<npm|pnpm|yarn|bun>"
 }
 ```
 
