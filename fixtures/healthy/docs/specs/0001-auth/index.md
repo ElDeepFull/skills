@@ -1,6 +1,6 @@
 # 0001 Auth
 
-**Status**: Decided
+**Status**: In Progress
 **Date**: 2026-11-17
 
 ## Requirements

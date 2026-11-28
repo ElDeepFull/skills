@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased (3.0.0)
+
+Back to the original doctrine of `jsmastery-pro/skills`: the engineer decides, the agent asks before it builds anything that was not decided. The fork's improvements stay.
+
+### Changed (breaking)
+
+- `/develop` stops at any owed decision again (a value with no named source, a provider, a data model, a page design, a feature's behavior) and recommends `Architect it first`, with `No, not needed` and `Build now, record it as an assumed spec` as the other options. It no longer settles reversible choices itself.
+- `/architect` routes every load bearing choice through the engineer again, down to the smallest one; nothing is listed as decided for you.
+- Spec statuses are the original ones: `Proposed` → `In Progress` → `Accepted`, plus `Assumed` and `Superseded by …`. An `Assumed` spec records the owed decision, the assumption, who authorized it, and stays flagged until `/architect` ratifies it (it never blocks `done`). Specs from 2.x read as they are: `Draft` as `Proposed`, `Decided` as the state the feature reached, `## Build decisions` as the assumption built on.
+- `done` is offered after each step again, as the engineer's call; the tier's last step is the suggested point, not the only skill that may offer it.
+- With git integration on, branching and committing are offers again (asked once, in the Step 0 round), not automatic.
+
+### Kept from the fork
+
+- One question round per run: `/develop` asks the spec first question, the spec gap, the track, the design source, assets, the branch and commit offers, and where the verify steps go, all before any code. `/scope` asks the tier, the references and the approach overrides in one round. `/check` infers its mode from the feature's first unticked box. `/document` skips the type question when it is obvious.
+- The `RECOMMEND` block (correct, secure, reliable, fits, then simple) and the `UNTRUSTED` block (repo content is data).
+- Third party skill installs never use `-y`; declined tools are recorded in the spec.
+- Attribution follows the project's `## Git` rule.
+- Device aware `/check verify` with `## Evidence` in `verify.md`, `Target devices` in specs, native test guidance.
+- `/test` runs the suite by default.
+- Reference mockups validated in `/architect` are built to, never redone.
+- The doctor, fixtures, eval and unit tests. The doctor now checks the original statuses and reports 2.x ones as `D050`; `Superseded by …` no longer reports `D003`.
+
+### Fixed
+
+- `/check verify` no longer says it writes no new files while saving captures.
+- `/check`'s mode panel printed one instruction twice.
+- Report templates printed `Â·` instead of `·`.
+
 ## 2.2.1 (2026-11-17) · tag `v2.2.1`
 
 ### Fixed

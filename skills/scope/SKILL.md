@@ -29,11 +29,11 @@ Turns an idea into an ordered, coarse, living plan and keeps it honest as the pr
 
 Scope shape, coarse and small: a slim At a glance table (`# · Feature · Phase · Status`) + feature sections grouped by phase (see `scope-template.md`). Each section: heading `### N. Name` with short tags only when they matter (`needs a decision`, an approach override, a workflow tier override like `· GA`), a 1 to 2 line intent, one `Done when:` line (acceptance criteria seeds, the WHAT), checkbox steps.
 
-Feature shape lifecycle (one box until designed, then the built ready shape `/architect` fills; atomic tasks stay in the spec's `## Build plan`): the lifecycle table in `scope-template.md` is the single definition.
+Feature shape lifecycle: not yet designed → one box, its entry command. On spec capture, `/architect` fills the built ready shape: `Design it (spec)` ticked, spec linked, `Build it: /develop <feature>` with 2 to 5 milestone sub items rolled up from the spec's `## Build plan`, then `Verify it: /check verify <feature>` and `Test it: /test <feature>`. Atomic build tasks stay in the spec's `## Build plan`, never here; every box is a command or tracked milestone. Status: in the table and beside the heading; spec and code pointers once they exist.
 
 One command, inferred intent (`/scope [what]`, never a subcommand):
 - **plan** (default): no scope yet + a product sized idea, or asking for the next slice. Full pass: ask → decompose into coarse feature sections → order + phase → write.
-- **replan**: scope exists + no argument. Opens with a short where things stand readout (git branch and ahead/behind the remote, feature counts by status, and each in-progress feature's resume point) so a bare `/scope` doubles as the "where was I, what is safe to pick up" orientation, then reconciles per `modes/replan.md`, including plan vs reality drift (code or specs with no scope row).
+- **replan**: scope exists + no argument. Opens with a short where things stand readout (git branch and ahead/behind the remote, feature counts by status, and each in-progress feature's resume point) so a bare `/scope` doubles as the "where was I, what is safe to pick up" orientation, then reconciles what shipped, surfaces plan vs reality drift (code or specs with no scope row), enrolls needs surfaced during the build, reorders, and queues the next slice. The normal living rhythm, not rare: run bare `/scope` again.
 - **add**: scope exists + argument names a single feature. Enroll one coarse row (intent + order + tier + Needs spec) without planning again: `/scope <a feature>`.
 
 ## Asks vs acts
@@ -44,7 +44,7 @@ Never pick tools: no provider, library, ORM, host, or BaaS chosen or named; that
 
 ## Decision panels (every user facing choice)
 
-Every choice is an options panel, never a neutral menu: 2 to 4 concrete options real to this product; exactly one marked `(recommended)` with a one line why (make the call, let them override). Never add your own Other option, the picker appends a free text Other automatically; offer free text yourself only in a plain text fallback with no picker. Capability first: use the agent's picker (`AskUserQuestion` on Claude Code), else the same options as plain text; batched rounds same rule, up to 4 per round. No picker, or a session that seems unable to answer, is never a reason to settle an ASK item yourself: ask it as plain text and end your turn to wait. Only RECOMMEND items are decided without asking.
+Every choice is an options panel, never a neutral menu: 2 to 4 concrete options real to this product; exactly one marked `(recommended)` with a one line why (make the call, let them override). Never add your own Other option, the picker appends a free text Other automatically; offer free text yourself only in a plain text fallback with no picker. Capability first: use the agent's picker (`AskUserQuestion` on Claude Code), else the same options as plain text; batched rounds same rule, up to 4 per round. No picker, or a session that seems unable to answer, is never a reason to settle an ASK item yourself: ask it as plain text and end your turn to wait. RECOMMEND items get your pick, still shown to the engineer to override.
 
 ## Artifact ownership
 
@@ -53,20 +53,33 @@ Every choice is an options panel, never a neutral menu: 2 to 4 concrete options 
 File shape:
 - Small product: one file, `docs/scope/scope.md` (At a glance table + phase grouped sections + legend).
 - Large product: epic split: `docs/scope/index.md` (At a glance table across epics + one line status rollup per epic, each linking its epic file) + one file per epic named by area (`docs/scope/auth.md`, …).
-- Promote on demand to the epic split, never early, names semantic: exactly as `scope-template.md` *Large product: epic split* defines.
+- Promote on demand: start single file; when `scope.md` outgrows a comfortable scan (roughly a dozen plus features across clearly distinct areas), rename to `index.md` (keep table + per epic rollup), move each area's sections into its own `<epic>.md`. Never split it early. Names semantic (`scope.md` / `index.md` / `<epic>.md`), never numbered.
 - Keep every file coarse and small; a long epic file needs finer features and tighter intent, not a build task dump.
 
-Status lifecycle: the `scope-template.md` legend defines who moves what. `/scope` writes only `planned`, plus `existing` (complete) or `in-progress` (partial) when enrolling brownfield features. `replan` may set `dropped`, never deletes a row; `dropped` is excluded from active counts and work. **Closing `done` (one owner, one question):** only the tier's closing skill asks, once, on success; every other skill names the next step. "Mark it done" in any skill sets it (unticked boxes → `(skipped)`). Once `done`, no skill reopens it; new work is a new scope row.
+Status lifecycle (`/scope` sets initial status; the pipeline advances it):
+- New features start `planned`. Brownfield: also enroll features that are already there as `existing` (complete) or `in-progress` (partial), the only other statuses `/scope` writes.
+- `/develop` advances pipeline built work (`planned` → `in-progress` → `done`); `/sync` reconciles against the diff. A feature built on an **assumed decision** (its governing spec is `Assumed`, recorded by `/develop` when the engineer chose to build before deciding) carries an `assumed decision (spec NNNN)` note until `/architect` ratifies the decision; the note does not block `done`, it is decision debt that stays surfaced until ratified.
+- `done` ≠ `existing`: `done` = this pipeline built and verified it; `existing` predates the workflow; `/develop` and `/sync` never touch `existing` rows.
+- `replan` may set a feature dropped from scope to `dropped`, never deletes rows; `dropped` keeps history, excluded from active counts and work; `/develop` and `/sync` skip it.
 
-Workflow tier (one rigor dial per feature, `Prototype` · `Alpha` · `Beta` · `GA`): ONE project default (recommended in plan Step 5b, on the `**Workflow:**` header line) plus a per feature tag (e.g. `· GA`) only when a feature differs. A higher tier makes `Needs spec: yes` likelier and `/architect`'s cross model spec check more strongly recommended (always asked, never run on its own). What runs after `/develop` and which skill closes are the legend's **Workflow** line; `/develop` reads the effective tier (tag, else default, else inferred) to scale its next steps.
+Workflow tier (one rigor dial per feature, `Prototype` · `Alpha` · `Beta` · `GA`): how much process a feature warrants. ONE project default (recommended once, plan Step 5b, recorded on the scope header `**Workflow:**` line) and a per feature override (a tag beside the heading, e.g. `· GA`, only when a feature differs from the default; no tag = inherit). What the tier drives:
+- **Design time**: higher tier → more likely `Needs spec: yes`, and `/architect` recommends its cross model spec check more strongly (always asked, never run on its own). `Prototype`/`Alpha` features are often `Needs spec: no`.
+- **After `/develop`**: the verification tail, as the `scope-template.md` legend's **Workflow** line defines it.
+- **What closes `done`** (the last required stage marks it): `Prototype` → `/develop` (build + self check); `Alpha` → `/check verify`; `Beta`/`GA` → `/test`. An `Assumed` spec never blocks `done`; it stays flagged as owing ratification (`/architect`) at every tier.
+
+`/scope` recommends the project default from the risk and size of the feature mix (Step 5b), the same signals `/architect` and `/develop` read; `/develop` reads the effective tier (feature override, else project default, else inferred) to scale the next steps it recommends, so a `Prototype` project is not told to run verify and a `Alpha` project is not told to run a full review chain.
 
 Artifact base: `docs/` by default; if `docs/` is a published docs site (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, or Nextra detected), use `.workflow/` (`.workflow/scope/…`). Always follow whichever base already exists (paths here assume `docs/`).
 
 Concurrency: shared across sessions and teammates. Read again immediately before writing; surgical edits only (append rows in order, reconcile changed cells, never rewrite the file); flag rather than clobber unexpected state; append with the next free numbers so adders don't collide.
 
+## Reference files
+
+- `scope-template.md`: format rules, At a glance table, per feature sections (heading + intent + Done when + checkbox tasks + pointer line), brownfield enrollment and epic split shapes, the `## /scope complete` report block. Read it when writing the scope and the report.
+
 ## Portability (any OS, any agent)
 
-Any Agent Skills client on macOS, Linux, Windows. Detection snippets are POSIX reference; use your agent's cross platform file tools. Planning runs inline; the two subagents below (Step 1 brownfield code scan, Step 6b sourcing) are optional and capability first, degrade to inline.
+Any Agent Skills client on macOS, Linux, Windows. Detection snippets are POSIX reference; use your agent's cross platform file tools. Planning runs inline; the two subagents below (Step 1 brownfield code scan, Step 6b sourcing) are optional and capability first, degrade to inline. No interactive picker: ask every panel as plain text, same options.
 
 ## Execution
 

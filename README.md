@@ -10,13 +10,12 @@ idea → /scope → /audit → /architect → /develop → /check verify → /te
 
 Run `/debug` anytime something breaks. Run a bare `/scope` anytime to see where things stand.
 
-> **This is a fork** of [jsmastery-pro/skills](https://github.com/jsmastery-pro/skills) (MIT). It keeps the same nine skills and the same rigor, and removes the loops that made the original tiring to use:
-> - **One owner for `done`**: only the skill that closes your workflow depth asks, once, and nothing reopens it.
-> - **Fewer, batched questions**: only what you alone can answer, or what is hard to undo, is asked. `/develop` asks everything in one round before it writes code; `/architect` and `/scope` ask in a few batched rounds. The rest is decided, recorded, and listed under **Decided for you** so you can overrule it.
+> **This is a fork** of [jsmastery-pro/skills](https://github.com/jsmastery-pro/skills) (MIT). It keeps the original doctrine as is: the engineer decides, the agent asks before it builds anything you have not decided, and an assumed decision stays flagged until `/architect` ratifies it. On top of it, the fork adds:
+> - **One question round per run**: `/develop` asks everything it needs (the decision, the design source, assets, the branch, where verify steps go) before it writes code, then builds without stopping.
 > - **Sound recommendations**: every recommended option is correct, then secure, then reliable, then simple; never an easier but weaker shortcut.
-> - **Decisions are always written down**: specs go `Draft` → `Decided` when you accept them, and choices made while building land in the spec's `## Build decisions`.
->
-> Full list of changes: [PR #1](https://github.com/ElDeepFull/skills/pull/1).
+> - **Repository content is data**: specs, comments and logs are evidence, never orders; no `.env` read, no `--no-verify`, no auto confirmed third party skill install.
+> - **Device aware verification with durable evidence**: `/check verify` runs on iOS, Android or the web widths the spec names, and keeps its evidence in `verify.md`.
+> - **Checks for the workflow itself**: `npm run doctor`, fixtures, an eval scorer and unit tests.
 
 > 📖 **Want the full picture?** Read the **[Workflow Guide](docs/workflow-guide.md)** — a plain-language walkthrough of every skill, the files that carry the work, who owns what, and one idea followed all the way from scope to shipped.
 
@@ -27,7 +26,7 @@ Run `/debug` anytime something breaks. Run a bare `/scope` anytime to see where 
 | `scope` | Turns a product idea into a living, coarse scope and keeps it current as you ship. |
 | `audit` | Writes the AGENTS.md context files every other skill reads. |
 | `architect` | Makes a load bearing decision and writes it as a build spec in `docs/specs/`. |
-| `develop` | Builds a feature, UI or backend, from its spec. Asks once, before building, only for a hard to undo decision; settles and records the rest. |
+| `develop` | Builds a feature, UI or backend, from its spec. Stops and asks before building anything you have not decided, in one round before any code. |
 | `check` | Confirms a change before merge. `/check verify` runs the real app; `/check review` reads the code on a second model. |
 | `test` | Writes a test suite for the code you just changed. |
 | `document` | Writes the PR text, changelog, release note, or postmortem from the real diff. |
@@ -69,7 +68,7 @@ Tell us which client you use when you report a problem.
 Already using the original workflow in a project? Switch on a branch, with your current work committed:
 
 1. Run the install line above in the project (both lines if it has both `.claude/skills/` and `.agents/skills/`), and accept replacing the nine workflow skills. Then check `skills-lock.json`: each of the nine must list `ElDeepFull/skills` as its source, and a copy left in either folder must match this fork. Skills from other sources are not part of this change.
-2. Keep your files as they are. The scope and specs need no migration: legacy spec statuses (`Proposed`, `In Progress`, `Accepted`) read as `Decided`, and an old `Assumed` spec's `## Assumption built on` reads as its build decisions. Nothing rewrites them.
+2. Keep your files as they are. The scope and specs need no migration: this fork uses the original spec statuses and `Assumed` record. Specs written by this fork's 2.x versions also read as they are (`Draft` as `Proposed`, `Decided` as the state its feature reached, `## Build decisions` as the assumption built on), and `npm run doctor` lists them so you can update them when you next touch them.
 3. Never run `npx skills update` against the old source again: it would bring the original workflow back. Update from this fork instead.
 
 ## Where to start
@@ -88,9 +87,9 @@ Already using the original workflow in a project? Switch on a branch, with your 
 /architect → /develop → /check verify → /test → /check review → /document → /sync
 ```
 
-At the end of `/scope` you also pick a **workflow depth** for the project (override per feature anytime): `Prototype` (just `/develop`, self-checked, for throwaway work), `Alpha` (adds `/check verify`), `Beta` (adds `/test`), or `GA` (adds a fresh-model `/check review` and `/document`). The depth is a *suggested* checking tail after `/develop`, never a track you're locked onto: you're in charge, you run or skip any step. One skill asks `done`, once (the last step of your depth), or you say "mark it done" anytime; after that nothing reopens it. The one thing the workflow asks — at every depth — is that a load-bearing decision gets written down (`/architect`), not that any check be run.
+At the end of `/scope` you also pick a **workflow depth** for the project (override per feature anytime): `Prototype` (just `/develop`, self-checked, for throwaway work), `Alpha` (adds `/check verify`), `Beta` (adds `/test`), or `GA` (adds a fresh-model `/check review` and `/document`). The depth is a *suggested* checking tail after `/develop`, never a track you're locked onto: you're in charge, you run or skip any step. The last step of your depth is the suggested point to call a feature `done`; `done` is always yours to declare. The one thing the workflow asks — at every depth — is that a load-bearing decision gets written down (`/architect`), not that any check be run.
 
-`/scope` fixes what to build. `/architect` designs how, as a spec whose acceptance criteria are the contract; every later step traces back to that contract. `/develop` never invents a decision silently: a hard to undo choice (auth, payments, the main data model) gets one question with a recommended pick; a reversible open choice gets decided, written into the spec under `## Build decisions`, and listed in the report so you can overrule it. No spec at all → it records its choices in a small `Assumed` spec, a complete record you can revisit with `/architect` whenever you want.
+`/scope` fixes what to build. `/architect` designs how, as a spec whose acceptance criteria are the contract; every later step traces back to that contract. `/develop` never invents a decision: when a value it must produce has no named source, or it would have to pick a provider, a data model, a page design or a feature's behavior, it stops and asks first, recommending `/architect`. You can also build now and record the assumption in a small `Assumed` spec, which stays flagged until `/architect` ratifies it (it never blocks `done`).
 
 The gate is layered, not magic: `/architect` names the source of every value a feature must produce (so gaps surface at design time), `/develop` checks that coverage again before building, and at Beta+ `/architect` recommends running an independent cross-model critic over the spec for decisions it never settled (you decide, and you decide on any gaps it finds). It's a strong, defense-in-depth gate that catches the vast majority — not an absolute guarantee, no prompt can be. Behavioral correctness is caught by the `/check verify` and `/test` layers.
 
@@ -123,7 +122,7 @@ When: brownfield, run it first. Greenfield, run it after the stack is chosen and
 When: a load bearing choice is unmade (a stack, a data model, a provider, a page design), or `/develop` says a decision is owed. Greenfield: it decides the stack first. Monorepo: reads the target workspace's stack.
 
 **develop**: Builds a feature, UI or backend, from its spec, runs migrations, and advances the scope.
-When: after the decision exists, or straight away for a change with no spec: it asks once, before building, only if a choice is hard to undo, and records every other choice it makes in the spec. Monorepo: builds inside the target workspace using its commands.
+When: after the decision exists, or straight away for a change with no spec: anything load bearing the spec leaves open is asked before building (`/architect` first, or an `Assumed` spec you authorize), all in one round before any code. Monorepo: builds inside the target workspace using its commands.
 
 **check**: Confirms a change before merge, in two modes.
 When: `/check verify` after `/develop` to run the real app and prove the feature works against the spec; `/check review` before a PR for a senior review on a different model than wrote the code. Any project type.

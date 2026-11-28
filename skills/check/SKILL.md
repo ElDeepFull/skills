@@ -49,7 +49,7 @@ First step, before reading any mode file or touching the repo. Look at what foll
 
 **How to present the choice (plain text, works on every agent, no interactive modal):**
 
-Print exactly this (mark the recommended line), then stop and wait. Do not assume a mode until they answer. Route on their typed word (`verify` / `review` / `both`). Route on their typed word (`verify` / `review` / `both`).
+Print exactly this (mark the recommended line), then stop and wait. Do not assume a mode until they answer. Route on their typed word (`verify` / `review` / `both`).
 
 ```
 Which check do you want to run? Type one:

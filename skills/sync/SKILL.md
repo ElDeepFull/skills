@@ -25,7 +25,7 @@ Never recommend a shortcut that fails 1 to 3 because it is quicker: a workaround
 
 ## What this skill does
 
-Closes the loop on a completed change: syncs AGENTS.md files and the scope to what the repo now shows, and flags what it must not edit (stale specs, curated prose). The Boundaries table below is the exact contract.
+Closes the loop on a completed change: syncs AGENTS.md files, the scope, and linked spec `**Status**:` lines to what the repo now shows, and flags what it must not edit (stale specs, curated prose). The Boundaries table below is the exact contract.
 
 **`agent-prompt.md`** is the single source of truth for the maintenance rules; SKILL.md covers only orchestration. The main thread reads it and does the maintenance itself (see Step 3).
 
@@ -41,10 +41,10 @@ Closes the loop on a completed change: syncs AGENTS.md files and the scope to wh
 | Create nested `<area>/AGENTS.md` for an area **net new in this change** | ✅ creates (diff = full area context) + adds root pointer | /sync |
 | Create nested doc for an **already existing** undocumented area (only sliced by the diff) | ❌ flags "run /audit" | /audit |
 | Create or restructure the **root** AGENTS.md | ❌ flags "run /audit" | /audit |
-| Edit a spec's `**Status**:` line (it records the decision, not build progress) | ❌ never | /architect |
-| Clear an `Assumed` spec | ❌ leaves it (a complete record, not debt) | /architect, only when asked |
+| Reconcile a spec's `**Status**:` line to its feature's scope status (`planned`→`Proposed`, `in-progress`→`In Progress`, `done`→`Accepted`; an `Assumed` spec is the exception: leave it `Assumed` and surface it, never reconcile it to `Accepted`) | ✅ Status line only | /sync |
+| Clear an `Assumed` spec (move it out of `Assumed`) | ❌ flags as decision debt "run /architect to ratify" (never reconciled to the feature status; only ratification clears it) | /architect |
 | Edit a spec's **content** / supersede it | ❌ flags as stale | /architect |
-| Reconcile the scope, for the **relevant workspace's** scope file only (not all of `docs/scope/`), tick **any** completed sub task from repo **evidence** (code, tests, AGENTS.md), advance `planned` → `in-progress`; never sets, reopens, or asks about `done` | ✅ corrects | /sync |
+| Reconcile the scope, for the **relevant workspace's** scope file only (not all of `docs/scope/`), tick **any** completed sub task from repo **evidence** (code, tests, AGENTS.md), advance status | ✅ corrects | /sync |
 | Add / reorder features or sub tasks in the scope | ❌ leaves alone | /scope |
 | Overwrite or rewrite curated AGENTS.md prose | ❌ flags conflict instead | human |
 
@@ -122,15 +122,15 @@ Run only when dependency manifests changed or the diff clearly adds a significan
 
 ### 3. Do the maintenance (main thread)
 
-The main thread does the maintenance itself; it never hands the `AGENTS.md` / scope edits to a subagent. Read `agent-prompt.md` now (only now, at write time) and follow it exactly; it is authoritative for the maintenance rules. The diff reading is the one thing you may offload, and only for a large change set, to a read only `scout` subagent on the cheapest model (Claude Code: `haiku`) that returns a compact map. Stay within the same boundaries the old tool grant expressed: `Edit` existing docs and the scope; `Write` strictly for a **net new area** nested AGENTS.md; no root creation, no spec edits at all, no shallow nested docs for established areas (these are rules in `agent-prompt.md`).
+The main thread does the maintenance itself; it never hands the `AGENTS.md` / scope / spec status edits to a subagent. Read `agent-prompt.md` now (only now, at write time) and follow it exactly; it is authoritative for the maintenance rules. The diff reading is the one thing you may offload, and only for a large change set, to a read only `scout` subagent on the cheapest model (Claude Code: `haiku`) that returns a compact map. Stay within the same boundaries the old tool grant expressed: `Edit` existing docs, scope, and spec `**Status**:` lines; `Write` strictly for a **net new area** nested AGENTS.md; no root creation, no spec *content* edits (Status line only), no shallow nested docs for established areas (these are rules in `agent-prompt.md`).
 
 The inputs to apply:
   1. `MODE`, `BASE`, `MERGE_BASE`, `CHANGED_FILES` (name status changed source list), `DIFF_COMMAND` (exact `git diff` command)
   2. `DELETED_PATHS` (deleted paths, for orphan cleanup)
   3. `ROOT_AGENTS_MD` (root AGENTS.md contents), `NESTED_PATHS` (nested AGENTS.md paths)
-  4. `SPEC_PATHS` (all spec paths, for staleness flagging)
+  4. `SPEC_PATHS` (all spec paths, for Status line reconciliation and staleness flagging)
   5. `FILE_TO_CONTEXT_MAP` (changed file → nearest context file)
-  6. `SCOPE_PATH_OR_NONE` (relevant workspace scope path(s), not all of `docs/scope/`)
+  6. `SCOPE_PATH_OR_NONE` (relevant workspace scope path(s), not all of `docs/scope/`; also the source of each linked feature's status for spec Status line reconciliation)
   7. `INSTALLED_SKILLS_OR_NONE`, `MCP_SERVERS_OR_NONE`, `DECLINED_TOOLS_OR_NONE` from Step 2.5
 
 ### 4. Relay the result
@@ -142,14 +142,15 @@ Lead with what it reconciled in one line; then list only what needs the engineer
 ```
 ## /sync complete · reconciled <N> changed files
 
-**Updated <AGENTS.md files · scope features> to match the diff.**   (or "everything already current, nothing to sync")
+**Updated <AGENTS.md files · scope features · spec statuses> to match the diff.**   (or "everything already current, nothing to sync")
 Heads up (need you):
-- Stale spec → /architect: `<file>` (<why>)
+- Stale spec → /architect: `<file>` (<why, or a status mismatch /sync couldn't safely resolve>)
+- Assumed, not ratified → /architect: `<file>` (<feature>; owes ratification, doesn't block `done`)
 - Context gap → /audit: `<area>` (established area /sync can't document from the diff alone)
 - Conflict, decide manually: `<path>` (<curated content that would need rewriting>)
 ```
 
-Drop any Heads up bullet with no items, and drop the whole Heads up block if there are none. What `/sync` did (AGENTS.md lines, scope ticks, orphan cleanup) is in the files; don't list it. `/sync` does not run `/architect` or `/audit` for you; it points, you decide.
+Drop any Heads up bullet with no items, and drop the whole Heads up block if there are none. What `/sync` did (AGENTS.md lines, scope ticks, orphan cleanup, status reconciliation) is in the files; don't list it. `/sync` does not run `/architect` or `/audit` for you; it points, you decide.
 
 ---
 

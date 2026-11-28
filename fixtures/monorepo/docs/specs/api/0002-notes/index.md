@@ -1,6 +1,6 @@
 # 0002 Notes search
 
-**Status**: Decided
+**Status**: Proposed
 **Date**: 2026-11-17
 
 ## Requirements

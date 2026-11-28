@@ -1,6 +1,6 @@
 # 0004 Legacy export
 
-**Status**: Proposed
+**Status**: Decided
 **Date**: 2026-11-17
 
 ## Requirements

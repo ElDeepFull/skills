@@ -1,6 +1,6 @@
 # 0001 Login
 
-**Status**: Decided
+**Status**: Proposed
 **Date**: 2026-11-17
 
 ## Requirements

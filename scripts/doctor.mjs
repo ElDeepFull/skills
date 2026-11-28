@@ -17,7 +17,7 @@
 //   D031  verify.md has a ## Evidence section with no entries
 //   D032  a scope feature has a Verify it box but its spec has no verify.md yet
 //   D040  no AGENTS.md at the project root
-//   D050  legacy spec status (Proposed / In Progress / Accepted)
+//   D050  fork 2.x spec status (Draft / Decided)
 //   D099  a file could not be read
 //
 // Every finding is a signal for the engineer. Nothing is corrected, and the exit
@@ -27,8 +27,8 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const KNOWN_STATUS = new Set(['Draft', 'Decided', 'Assumed']);
-const LEGACY_STATUS = new Set(['Proposed', 'In Progress', 'Accepted']);
+const KNOWN_STATUS = new Set(['Proposed', 'In Progress', 'Accepted', 'Assumed']);
+const LEGACY_STATUS = new Set(['Draft', 'Decided']);
 const ERROR_CODES = new Set(['D020', 'D040']);
 
 function walk(dir, out = []) {
@@ -179,9 +179,9 @@ export function diagnose(rootInput = process.cwd()) {
     } else {
       const value = status[1].trim();
       if (LEGACY_STATUS.has(value)) {
-        add('D050', rel, `legacy status "${value}" reads as Decided; update it when the file is next touched`);
-      } else if (!KNOWN_STATUS.has(value)) {
-        add('D003', rel, `status "${value}" is not one of Draft, Decided, Assumed`);
+        add('D050', rel, `fork 2.x status "${value}": Draft reads as Proposed, Decided as the state its feature reached (Proposed, In Progress or Accepted); update it when the file is next touched`);
+      } else if (!KNOWN_STATUS.has(value) && !/^Superseded\b/.test(value)) {
+        add('D003', rel, `status "${value}" is not one of Proposed, In Progress, Accepted, Assumed, Superseded by …`);
       }
     }
     if (!/^##\s+Requirements/m.test(text)) {
