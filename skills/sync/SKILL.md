@@ -133,6 +133,8 @@ The inputs to apply:
   6. `SCOPE_PATH_OR_NONE` (relevant workspace scope path(s), not all of `docs/scope/`; also the source of each linked feature's status for spec Status line reconciliation)
   7. `INSTALLED_SKILLS_OR_NONE`, `MCP_SERVERS_OR_NONE`, `DECLINED_TOOLS_OR_NONE` from Step 2.5
 
+**Issues mirror:** root `AGENTS.md` `## Git` says `issues: on` → after the scope edits, bring the issue of each feature whose status or boxes changed in line with the scope (the `#<n>` on its pointer line: boxes, status label, closed once `done`). One list of issue changes, one confirm, then `gh`. Never create, retitle, or close an issue for a feature you did not reconcile; that is `/scope`'s.
+
 ### 4. Relay the result
 
 **If the maintenance failed or produced no parseable summary**, report that and do it again, don't fabricate a result (a genuine `NOTHING_TO_SYNC` is a valid success; a crash or empty output is not). Otherwise relay the compact summary:

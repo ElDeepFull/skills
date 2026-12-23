@@ -15,7 +15,7 @@ One line, imperative mood, ≤ 72 chars. Match the project's commit convention i
 
 ## Why
 
-<The motivation. Link the spec if one governs this change, e.g. "Implements docs/specs/0007-rate-limiting.md". Reference the issue/ticket if known.>
+<The motivation. Link the spec if one governs this change, e.g. "Implements docs/specs/0007-rate-limiting.md". Reference the issue/ticket if known. A feature whose scope pointer line carries `#<n>`: end with `Closes #<n>` when this PR finishes it, `Part of #<n>` when it is one step.>
 
 ## Changes
 
