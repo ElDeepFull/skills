@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.3.0 (2026-12-23) · tag `v3.3.0`
+
+Lessons from a project run with the workflow for a month. Every new setting is opt in: a project without the line in its `## Git` block works as before. `/audit greenfield` asks for them, so new projects start with them.
+
+### Added
+
+- **`integration branch`** in `## Git`: the branch features merge into (for example a `dev` branch that deploys to staging). `/architect`, `/develop`, `/test`, `/sync`, `/document`, `/check verify` and `/check review` take it as their base; absent, the base stays `main`, else `master`. `/develop` offers the feature branch on it, not only on `main`.
+- **`issues: on`**: GitHub issues that mirror the scope. One issue `[<#>] <Feature>` per open feature, with the feature's boxes; blockers, follow ups and steps waiting on a vendor become sub issues; the number goes on the feature's pointer line. `/scope` creates and reconciles them (its readout also reads the merged and open pull requests), `/sync` keeps the boxes and status in line and closes the issue on `done`, `/document pr` writes `Closes #<n>` or `Part of #<n>`. Every issue change of a run is confirmed once. Rules in `scope/modes/issues.md`, read only when the setting is on.
+- **`pull requests: required`**: `/develop` never commits on the integration branch and branches first; `/document pr` opens the PR against the integration branch; `/audit greenfield` offers to protect that branch (PR and CI required, no force push or deletion, admins included), applied only on the engineer's go.
+- `/check verify` rule 7: a behavior proven up to a third party's edge whose last step is the vendor's own admin is `met up to <vendor>`; the vendor step goes to `## Deferred` (or a sub issue) and never holds `done`.
+
+### Changed
+
+- `/develop` fetches and branches from `origin/<integration branch>`, so work merged meanwhile is in.
+- `/document pr`: after a push to an open PR, the PR head is compared with the local commit before the PR is called ready to merge.
+- `/check review`: the reviewer only reads (`git` and files); it installs nothing and runs no test suite, build or app, and writes `to check: <command>` for a finding only a run could confirm. With `pull requests: required`, the relay ends with a `Next:` line.
+- `/check verify`: before asking what was verified by hand, one hand list of 3 to 5 checks, each `do X, you should see Y`, only what a person alone can see, never a behavior a test covers; slices verified together share it; the engineer reports only what went wrong, each anomaly to `/debug`. A web Storybook capture does not prove a device.
+- `/debug` proves the regression test by setting the fix aside and watching it fail; `/test` keeps a test only if breaking the code it guards makes it fail, and a refusal test shows the allowed caller succeeds on the same route.
+
 ## 3.2.0 (2026-11-28) · tag `v3.2.0`
 
 ### Added
