@@ -2,12 +2,14 @@
 
 Read this only when the nearest `AGENTS.md` `## Git` block says `integration: on`. Absent or `off` → do no active git; the engineer manages branches and commits, and the read only freshness checks still apply. Git is the one hard dependency; skip silently if there is no repo.
 
-Read the setting: `integration`, `integration branch` (default: `main`, else `master`), `branch prefix` (default `feat/`), `commit` (`per-milestone` default, `end-of-build`, or `manual`). Local ops (branch, commit) are offers with a recommendation, asked once in the `SKILL.md` Step 0 round; the answer holds for the whole run; **push and PR always confirm** (outward) and PR is `/document`'s job, not this skill's.
+Read the setting: `integration`, `integration branch` (default: `main`, else `master`), `pull requests` (`required` or `optional`, default `optional`), `branch prefix` (default `feat/`), `commit` (`per-milestone` default, `end-of-build`, or `manual`). Local ops (branch, commit) are offers with a recommendation, asked once in the `SKILL.md` Step 0 round; the answer holds for the whole run; **push and PR always confirm** (outward) and PR is `/document`'s job, not this skill's.
 
 **Ensure a repo exists first.** If integration is on and the project is not yet a git repo (`git rev-parse` fails), run `git init` before any branch or commit, and stage what is already there for the first commit. `/audit` normally does this the moment integration is turned on; this is the backup for a project that reached a build without it.
 
 ## Branch (before building, in the freshness & collaboration check)
 
+- Before branching: `git fetch`, then branch from `origin/<integration branch>`, so work others merged meanwhile is in.
+- `pull requests: required` → never commit on the integration branch: branching is not an offer, it is the first step, and the change reaches the integration branch only through a PR.
 - On the integration branch → **offer to branch** from it (recommended, in the Step 0 round): `<prefix><feature-slug>` from the scope feature name (kebab case; e.g. `feat/accounts-sign-in`). Never build on the integration branch.
 - On a feature branch already → reuse it; do not create another.
 - Resuming a half built feature (Step 3) → check out that feature's branch first if it exists and you are not on it.
@@ -31,4 +33,4 @@ The why lives in the spec and the PR, never in the commit body (single source). 
 
 ## Report
 
-Add one line to the `/develop` summary: the branch you are on, and what you committed (`feat(auth): … · 3 commits`) or that commits are `manual`. If integration is off or absent, say nothing about git.
+Add one line to the `/develop` summary: the branch you are on, and what you committed (`feat(auth): … · 3 commits`) or that commits are `manual`. With `pull requests: required`, name the way in: `/check review`, then `/document pr` against the integration branch. If integration is off or absent, say nothing about git.
