@@ -70,6 +70,8 @@ A good suite for a changed feature has more than the happy path.
 - **Deterministic.** No reliance on real time, real network, or test ordering. Freeze the clock when time matters.
 - **Keep setup DRY but readable.** Shared setup in `beforeEach`/fixtures; the test body still reads on its own.
 - **Every async call is awaited.** No floating promises.
+- **A test proves something only if it can fail.** For a regression or a structure test (order, position, presence), break the code it guards once and watch it fail before keeping it.
+- **A refusal needs its witness.** A test that access is refused (another user's record, a missing role) also shows the allowed caller succeeds on the same route; a 404 alone may be a broken route.
 
 ---
 

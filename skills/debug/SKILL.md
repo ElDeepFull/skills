@@ -93,7 +93,7 @@ Make the **minimal, targeted** change that addresses the proven cause. Don't fix
 
 - Run the Step 1 reproduction again, confirm it now passes.
 - Run the surrounding test suite, confirm no regression.
-- **Add a regression test** that fails without the fix and passes with it, so this bug can't silently return; write it inline, or hand the spec to `/test`.
+- **Add a regression test** that fails without the fix and passes with it, so this bug can't silently return; write it inline, or hand the spec to `/test`. Prove it: set the fix aside (`git stash push <file>`), watch the test fail, restore the fix.
 - **Check for siblings**: the same root cause often hides in other places (same pattern, same bad assumption). Grep for them and note or fix them.
 
 ### Optional: run it in a subagent
