@@ -129,6 +129,8 @@ Major (<count>):
 <count> minor/nits · strengths: <one line> · reviewed by <reviewer-model> over <N> files. Full findings in docs/reviews/<date>-<branch>.md.
 ```
 
+With `pull requests: required` in root `AGENTS.md` `## Git`, add a `Next:` line: the blockers and majors to fix first if any, then `/document pr` against the integration branch.
+
 Lead with the verdict; show every blocker and major (they are the action); collapse minors/nits, strengths, and the reviewer/scope to the one tail line plus the file pointer. Zero blockers and zero majors → just the verdict line and the tail, nothing more.
 
 For a high-stakes change (verdict was Blocked or Changes requested, or the change is high/critical severity), append one line:
