@@ -66,7 +66,7 @@ A project exists (even a bare scaffold) → proceed.
 
 ### Before you build: freshness & collaboration
 
-Before mutating anything (skip if solo, offline, or no git): `git fetch` quietly; base = `main`, else `master`; behind count (`git rev-list --count HEAD..origin/<base>`); uncommitted work (`git status --short`).
+Before mutating anything (skip if solo, offline, or no git): `git fetch` quietly; base = root `AGENTS.md` `## Git` `integration branch` if set, else `main` if `git rev-parse --verify main` succeeds, else `master`; behind count (`git rev-list --count HEAD..origin/<base>`); uncommitted work (`git status --short`).
 
 - Behind (count > 0) → warn: "You're N commits behind `origin/$BASE`; a teammate may have shipped this. Pull first."
 - Uncommitted work in the area you'll touch → warn: "You have uncommitted changes here; commit or stash them first."

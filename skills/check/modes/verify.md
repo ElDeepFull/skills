@@ -69,7 +69,7 @@ The judgment: what did this slice promise to make real, and what is it still all
 
 ### Step 1: Scope the observable behaviors *(feature mode)*
 
-Base branch `BASE`: `git rev-parse --verify main`; on success use `main`, otherwise `master`. List changed files: `git diff --name-status "$BASE"...HEAD` and `git diff --name-status` (uncommitted too).
+Base branch `BASE`: root `AGENTS.md` `## Git` `integration branch` if set, else `main` if `git rev-parse --verify main` succeeds, else `master`. List changed files: `git diff --name-status "$BASE"...HEAD` and `git diff --name-status` (uncommitted too).
 
 Spec contract loaded (Step 0b)? The checklist is your scope: each `verify.md` step / `AC-N` is an observable behavior to exercise, each specced surface (page, route, table, migration) a thing to confirm was built. Don't narrow to only the changed files: an AC or surface with no implementation is exactly the miss this gate catches; keep it listed and let Step 4b flag it. Use the git diff to locate where each is (or isn't) implemented.
 

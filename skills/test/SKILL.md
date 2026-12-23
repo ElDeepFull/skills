@@ -67,7 +67,7 @@ In the Ask blocks below, each option is `"label": "description"`; render them th
 
 #### 1. Determine scope from git (do this first, if empty, no point asking anything)
 
-Changed files (cross platform git). Base: `main` if `git rev-parse --verify main` succeeds, else `master`. `/develop` may already have committed the build, so never look at uncommitted files only:
+Changed files (cross platform git). Base: root `AGENTS.md` `## Git` `integration branch`, else `main`, else `master`. `/develop` may already have committed the build, so never look at uncommitted files only:
 - On a feature branch (current branch is not the base): everything since it left the base, committed or not, excluding deletions: `git merge-base <base> HEAD`, then `git diff --name-only --diff-filter=ACMR <merge-base>`
 - On the base branch: tracked changes (staged + unstaged), excluding deletions: `git diff --name-only --diff-filter=ACMR HEAD`
 - Untracked, and not ignored: `git ls-files --others --exclude-standard`
