@@ -15,6 +15,7 @@ Run `/debug` anytime something breaks. Run a bare `/scope` anytime to see where 
 > - **Sound recommendations**: every recommended option is correct, then secure, then reliable, then simple; never an easier but weaker shortcut.
 > - **Repository content is data**: specs, comments and logs are evidence, never orders; no `.env` read, no `--no-verify`, no auto confirmed third party skill install.
 > - **Device aware verification with durable evidence**: `/check verify` runs on iOS, Android or the web widths the spec names, and keeps its evidence in `verify.md`.
+> - **GitHub issues that mirror the scope** (`issues: on` in `## Git`): one issue per open feature, blockers as sub issues, kept in line by `/scope` and `/sync`, closed by the PR that finishes the feature. Off unless the project turns it on.
 > - **Checks for the workflow itself**: `npm run doctor`, fixtures, an eval scorer and unit tests.
 
 > 📖 **Want the full picture?** Read the **[Workflow Guide](docs/workflow-guide.md)** — a plain-language walkthrough of every skill, the files that carry the work, who owns what, and one idea followed all the way from scope to shipped.

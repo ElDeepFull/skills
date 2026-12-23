@@ -100,4 +100,4 @@ After Step 0 infers the behavior, read exactly one mode file and follow it:
 - `modes/replan.md` for replan behavior (scope exists and no argument).
 - `modes/add.md` for add behavior (scope exists and the argument names one feature).
 
-Do not read the other mode files unless the inferred behavior changes. All common rules above still apply, and `scope-template.md` remains the format reference for any write/report.
+Read no other mode file unless the behavior changes; `issues: on` in root `AGENTS.md` `## Git` → also `modes/issues.md`. The common rules above still apply; `scope-template.md` is the format reference for writes and reports.
