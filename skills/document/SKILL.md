@@ -75,7 +75,8 @@ Collect the lightweight history below, then read the diff and files yourself at 
 Run these `git`/`gh` commands as shown; do the steps that are not commands with your agent's own file tools and your own branching logic.
 
 ```bash
-# base branch: use `main` if it exists, otherwise `master`
+# base branch: root AGENTS.md `## Git` `integration branch` if set,
+# else `main` if it exists, otherwise `master`
 git rev-parse --verify main
 # current branch
 git rev-parse --abbrev-ref HEAD

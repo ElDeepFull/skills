@@ -80,7 +80,7 @@ Want a different provider (GPT, Gemini)? Don't wire up API keys; switch your act
 ### 2. Scope the change set (cheap, names only, let the subagent read the diff)
 
 Keep the main context lean: gather file names and the base ref only. The subagent runs the actual `git diff` and reads files. Choose a mode (apply the branching logic yourself, not via shell `if`/variables):
-- Base branch `BASE`: `git rev-parse --verify main`; on success use `main`, otherwise `master`.
+- Base branch `BASE`: root `AGENTS.md` `## Git` `integration branch` if set, else `main` if `git rev-parse --verify main` succeeds, else `master`.
 - Current branch `CUR`: `git rev-parse --abbrev-ref HEAD`.
 - If `CUR` equals `BASE` (working directly on the base branch) → `MODE=uncommitted`. Gather changed names with `git diff --name-only HEAD` plus untracked files via `git ls-files --others --exclude-standard`.
 - Otherwise (feature branch: review everything that differs from the base, the PR-equivalent) → `MODE=branch`. Resolve the merge base with `git merge-base "$BASE" HEAD`, then gather names with `git diff --name-only <merge-base>` (committed-since-branch + uncommitted) plus untracked files via `git ls-files --others --exclude-standard`.
